@@ -91,7 +91,10 @@ class PermissionService
      */
     public function assignRole(User $user, $role)
     {
-        $user->syncRoles($role);
+        // Using simple role column assignment (Spatie not installed in current phases)
+        $user->role = $role;
+        $user->save();
+
         return true;
     }
 
@@ -100,12 +103,12 @@ class PermissionService
      */
     public function hasPermission(User $user, $permission)
     {
-        $userRole = $user->roles->first();
+        $userRole = $user->role ?? null;
         if (!$userRole) {
             return false;
         }
 
-        $permissions = $this->getRolePermissions($userRole->name);
-        return in_array($permission, $permissions);
+        $permissions = $this->getRolePermissions($userRole);
+        return in_array($permission, $permissions, true);
     }
 }
