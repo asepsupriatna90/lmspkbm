@@ -2,25 +2,26 @@
 
 namespace Modules\Core\Services;
 
-use Modules\Core\Repositories\BaseRepository;
-
 abstract class BaseService
 {
-    protected BaseRepository $repository;
-
-    public function __construct(BaseRepository $repository)
-    {
-        $this->repository = $repository;
-    }
+    protected $repository;
 
     public function all()
     {
-        return $this->repository->all();
+        if (isset($this->repository) && method_exists($this->repository, 'all')) {
+            return $this->repository->all();
+        }
+
+        return null;
     }
 
     public function find($id)
     {
-        return $this->repository->find($id);
+        if (isset($this->repository) && method_exists($this->repository, 'find')) {
+            return $this->repository->find($id);
+        }
+
+        return null;
     }
 }
 
