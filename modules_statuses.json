@@ -9,5 +9,8 @@
     "Notification": false,
     "Reporting": false,
     "Settings": false,
-    "Website": false
+    "Website": false,
+    "License": false,
+    "Subscription": false,
+    "Billing": false
 }
