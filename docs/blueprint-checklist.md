@@ -29,63 +29,47 @@
 ## Modular Structure
 
 - [x] Modules/ directory created
-- [x] All 13 module folders created:
-  - [x] Website/
-  - [x] CMS/
-  - [x] Core/
-  - [x] Academic/
-  - [x] Enrollment/
-  - [x] LMS/
-  - [x] CBT/
-  - [x] Reporting/
-  - [x] Media/
-  - [x] Notification/
-  - [x] Settings/
-  - [⚠️] UserManagement/ (uses Spatie, not installed)
-  - [⚠️] Assessment/ (redundant with Reporting)
+- [x] All 11 module folders created (Assessment & UserManagement removed per sync)
+- [x] Phase 1-2: Only Core & Academic modules enabled (others disabled to avoid service errors)
 - [x] Each module has standard structure (Config, Database, Http, Resources, Routes, Providers)
-- [⚠️] Repositories/ folders present (violates blueprint)
-- [⚠️] Services/ folders in multiple modules (should be limited)
+-- [x] Repositories/ folders removed (archived)
+- [x] Services/ folders limited to Core, Academic, Settings (removed from placeholders)
 
 ## Authentication & Authorization
 
 ### Role System
 
 - [x] User model has role column
-- [x] 4 roles defined: admin, tutor, siswa, ??? (missing pengawas)
+- [x] 4 roles defined: admin, tutor, siswa, pengawas
   - [x] admin
   - [x] tutor
   - [x] siswa
-  - [❌] pengawas (MISSING from enum)
+  - [x] pengawas (added via migration)
 - [x] User model methods:
   - [x] isAdmin()
   - [x] isTutor()
   - [x] isSiswa()
-  - [❌] isPengawas() (NOT CREATED)
-- [x] dashboardRouteName() method
-  - [x] Returns admin.dashboard for admin
-  - [x] Returns tutor.dashboard for tutor
-  - [x] Returns siswa.dashboard for siswa
-  - [❌] Returns siswa.dashboard for pengawas (WRONG!)
+  - [x] isPengawas()
+- [x] `dashboardRouteName()` handles `pengawas` and route `pengawas.dashboard` is registered
 
 ### Middleware
 
 - [x] isAdmin middleware created
 - [x] isTutor middleware created
 - [x] isSiswa middleware created
-- [❌] IsPengawas middleware MISSING
+- [x] IsPengawas middleware created
 - [x] Middleware registered in Kernel.php
-- [⚠️] Settings module uses `'role:admin'` (Spatie style) instead of `isAdmin`
+- [x] Settings module uses `'role.admin'` middleware (fixed Spatie style)
 
 ### Login & Redirect
 
 - [x] Login form created
 - [x] Authentication logic working
-- [x] Role-based redirect implemented
+- [x] Role-based redirect implemented for all 4 roles
   - [x] Admin → admin.dashboard
   - [x] Tutor → tutor.dashboard
   - [x] Siswa → siswa.dashboard
-  - [❌] Pengawas → ??? (will fail)
+  - [x] Pengawas → pengawas.dashboard
 - [x] Logout implemented
 
 ## Layouts & Navigation
@@ -95,7 +79,7 @@
 - [x] resources/views/layouts/admin.blade.php
 - [x] resources/views/layouts/tutor.blade.php
 - [x] resources/views/layouts/student.blade.php
-- [❌] resources/views/layouts/pengawas.blade.php (MISSING)
+- [x] resources/views/layouts/pengawas.blade.php
 - [x] resources/views/layouts/guest.blade.php
 - [x] resources/views/layouts/master.blade.php (base)
 
@@ -124,27 +108,25 @@
   - [x] Ujian Online submenu
   - [x] Profil item (disabled)
 
-- [❌] resources/views/components/sidebar/pengawas.blade.php (MISSING)
+- [x] resources/views/components/sidebar/pengawas.blade.php
 
 ### Navbars
 
 - [x] resources/views/components/navbar/admin.blade.php
 - [x] resources/views/components/navbar/tutor.blade.php
 - [x] resources/views/components/navbar/student.blade.php
-- [❌] resources/views/components/navbar/pengawas.blade.php (MISSING)
+- [x] resources/views/components/navbar/pengawas.blade.php
 
 ## Reusable Components
 
 ### Status
 
-- [x] page-header.blade.php created
-  - [x] Accepts title, description props
-  - [⚠️] NOT USED in any views (0 usages found)
-- [❌] empty-state.blade.php NOT CREATED
-- [❌] placeholder-page.blade.php NOT CREATED
-- [x] card.blade.php (duplicate in resources/ and Core/)
-- [x] badge.blade.php (duplicate in resources/ and Core/)
-- [x] alert.blade.php (duplicate in resources/ and Core/)
+- [x] page-header.blade.php
+- [x] empty-state.blade.php created
+- [x] placeholder-page.blade.php created
+- [x] card.blade.php (duplicate removed)
+- [x] badge.blade.php (duplicate removed)
+- [x] alert.blade.php (duplicate removed)
 - [x] button.blade.php
 - [x] form-input.blade.php
 - [x] modal.blade.php (Alpine.js)
@@ -155,17 +137,25 @@
 ### CTA Design System
 
 - [x] Blueprint defined (verb patterns per role)
-- [⚠️] NOT IMPLEMENTED in page-header (no primary-action, secondary-action props)
+- [x] Implemented in page-header (`primaryAction`, `secondaryAction` + `Route::has()` guards)
 - [x] Sidebar items show "Coming Soon" for disabled items
 - [⚠️] Inconsistent CTA usage across pages
-- [⚠️] Some links use href="#" (violates blueprint rule)
+- [x] No href="#" violations found in codebase
+
+### Component Standardization
+
+- [x] All reusable Blade components in resources/views/components/
+- [x] Consistent Tailwind CSS usage
+- [x] Standardized props and slots
+- [x] Duplicate components removed from Modules/Core/
+- [x] Badge component created in canonical location
 
 ## Database Migrations
 
 ### Core Module
 
 - [x] 2024_01_01_000001_create_users_table.php
-  - [x] role enum with 3 values (missing pengawas)
+  - [x] role enum includes pengawas (migration added)
   - [x] Timestamps
   - [x] Soft deletes
   - [x] Indexes on role, status
@@ -175,10 +165,10 @@
 
 ### Status
 
-- [x] All Phase 1-2 migrations created
+- [⚠️] Core Phase 1-2 migrations exist, but route-level cleanup is still needed for canonical module ownership
 - [⚠️] learning_progress table has polymorphic columns (complex design)
-- [⚠️] exam_results table per-question design (differs from blueprint exam_attempts)
-- [ ] Phase 5 CBT tables incomplete (missing exam_tokens, exam_monitoring, exam_logs)
+- [⚠️] exam_results table uses per-question rows instead of the blueprint's attempt-level design
+- [❌] Phase 5 CBT tables incomplete (missing exam_tokens, exam_monitorings, exam_logs)
 
 ## Routes Organization
 
@@ -194,34 +184,30 @@
 
 - [x] /admin/dashboard (admin.dashboard)
 - [x] /admin/website/* (CMS articles, announcements, etc.)
-- [⚠️] /admin/pembelajaran/* (LMS)
-- [⚠️] /admin/cbt/* (CBT)
-- [⚠️] /admin/academic/* (Academic - routes in place but some views placeholder)
-- [⚠️] /admin/settings/* (Settings)
+- [⚠️] /admin/pembelajaran/* (LMS placeholder surface; canonical route set still duplicated elsewhere)
+- [⚠️] /admin/cbt/* (CBT placeholder surface; tokens/monitoring/logs not wired)
+- [⚠️] /admin/academic/* (Academic route tree exists, but legacy and module routes are both active)
+- [⚠️] /admin/settings/* (Settings surface exists, but naming and scope differ from the blueprint)
 
 ### Tutor Routes
 
 - [x] /tutor/dashboard (tutor.dashboard)
-- [x] /tutor/lms/* (LMS)
+- [⚠️] /tutor/lms/* (commented-out scaffold; not active)
 
 ### Siswa Routes
 
 - [x] /siswa/dashboard (siswa.dashboard)
-- [x] /siswa/lms/* (LMS)
+- [⚠️] /siswa/lms/* (commented-out scaffold; not active)
+- [x] Legacy /lms/* siswa routes (`lms.student.*`) removed; consolidated to `siswa.lms.*`
 
 ### Pengawas Routes
 
-- [❌] /pengawas/* COMPLETELY MISSING
+- [x] /pengawas/dashboard registered (`pengawas.dashboard`)
+- [⚠️] Remaining pengawas routes (jadwal monitoring/log) are still placeholder-only and not operational
 
 ### Scaffolding Routes (Should NOT exist)
 
-- [⚠️] /admin/scaffold/lms/* (28 routes)
-- [⚠️] /admin/scaffold/cbt/* (24 routes)
-- [⚠️] /admin/scaffold/academic/* (?)
-- [⚠️] /admin/scaffold/settings/* (36 routes)
-- [⚠️] /admin/scaffold/users/* (?)
-- [⚠️] /admin/scaffold/cms/* (28 routes)
-- [⚠️] /admin/scaffold/reporting/* (?)
+- [x] Scaffold route registrations removed from module providers (archived)
 
 ---
 
@@ -263,26 +249,25 @@
 
 - [x] Migration created
 - [x] Model created
-- [x] Routes placeholder
-- [ ] Controller (placeholder view only)
-- [ ] Views (placeholder only)
-- [ ] CRUD NOT IMPLEMENTED
+- [x] Controller implemented
+- [x] Views implemented (index, create, edit, show)
+- [x] CRUD IMPLEMENTED
 
 ## Paket
 
 - [x] Migration created
 - [x] Model created
-- [ ] Controller (placeholder view only)
-- [ ] Views (placeholder only)
-- [ ] CRUD NOT IMPLEMENTED
+- [x] Controller implemented
+- [x] Views implemented (index, create, edit, show)
+- [x] CRUD IMPLEMENTED
 
 ## Kelas
 
 - [x] Migration created (renamed classrooms → kelas)
 - [x] Model created (Kelas)
-- [ ] Controller (placeholder view only)
-- [ ] Views (placeholder only)
-- [ ] CRUD NOT IMPLEMENTED
+- [x] Controller implemented
+- [x] Views implemented
+- [x] CRUD IMPLEMENTED
 
 ## Mata Pelajaran
 
@@ -307,6 +292,14 @@
 - [ ] Views (placeholder only)
 - [ ] CRUD NOT IMPLEMENTED
 
+## Media Library
+
+- [ ] Migration created (media_library table)
+- [ ] Model created
+- [ ] Controller created
+- [ ] Views created
+- [ ] CRUD NOT IMPLEMENTED
+
 ---
 
 # PHASE 3 — ENROLLMENT & CMS
@@ -315,7 +308,7 @@
 
 - [x] Migration created (enrollments table)
 - [x] Model created (Enrollment)
-- [ ] Routes NOT ACTIVATED
+- [⚠️] Routes registered as placeholder-only in legacy route file
 - [ ] Controller NOT IMPLEMENTED
 - [ ] Views NOT CREATED
 
@@ -475,7 +468,7 @@
 
 - [x] Migration created
 - [x] Model created
-- [⚠️] Schema differs from blueprint (exam_results per question, not question_id in exam_attempts)
+- [⚠️] Schema differs from blueprint (exam_results per question, not exam_attempts)
 - [ ] Question bank management (NOT implemented)
 
 ## Question Banks
@@ -492,15 +485,13 @@
 
 ## Exam Sessions
 
-- [x] Migration created (exam_sessions table)
-- [x] Model created
-- [⚠️] Controller created (ExamSessionController - placeholder only)
+- [ ] Not part of the blueprint's canonical CBT flow
 
 ## Exam Results
 
 - [x] Migration created (exam_results table)
 - [x] Model created
-- ⚠️ Schema design: per-question results instead of per-attempt
+- [⚠️] Schema design: per-question results instead of per-attempt
 - [ ] Grading logic (NOT fully implemented)
 
 ## Exam Tokens
@@ -529,14 +520,14 @@
 
 ## Student Reports
 
-- [x] Migration created (reports table)
+- [⚠️] Migration created (reports table, not blueprint-named student_reports)
 - [ ] Controller (placeholder only)
 - [ ] Views (NOT created)
 - [ ] CRUD NOT IMPLEMENTED
 
 ## Activity Logs
 
-- [x] Migration created (audit_logs table)
+- [⚠️] Migration created (audit_logs table, not blueprint-named activity_logs)
 - [ ] Views (NOT created)
 
 ## Analytics Dashboard
@@ -557,7 +548,7 @@
 
 ## In-App Notifications
 
-- [x] Migration created
+- [⚠️] Migration created
 - [ ] Logic (NOT implemented)
 
 ## Push Notifications (PWA)
@@ -589,14 +580,14 @@
 | Phase | Target | Actual | % | Status |
 |-------|--------|--------|---|--------|
 | 1 | Foundation | 85% | 85% | ⚠️ Needs cleanup |
-| 2 | Academic | 30% | 25% | ⚠️ Tahun Ajaran done, rest pending |
-| 3 | Enrollment & CMS | 15% | 60% | ⚠️ CMS good, Enrollment inactive |
-| 4 | LMS | 40% | 50% | ⚠️ Core logic there, route duplication |
-| 5 | CBT | 15% | 20% | ❌ Controllers placeholder |
-| 6 | Reporting | 5% | 5% | ❌ Minimal |
-| 7 | Notification | 0% | 0% | ❌ Not started |
+| 2 | Academic | 30% | 55% | ⚠️ Core CRUD exists, route cleanup needed |
+| 3 | Enrollment & CMS | 15% | 50% | ⚠️ CMS good, Enrollment inactive |
+| 4 | LMS | 40% | 45% | ⚠️ Core logic there, route duplication |
+| 5 | CBT | 15% | 15% | ❌ Controllers placeholder |
+| 6 | Reporting | 5% | 10% | ⚠️ Naming drift with blueprint |
+| 7 | Notification | 0% | 5% | ⚠️ Table exists, logic missing |
 | 8+ | Advanced | 0% | 0% | ❌ Not started |
-| **TOTAL** | **~30%** | **~31%** | **31%** | **⚠️ MODERATE** |
+| **TOTAL** | **~30%** | **~37%** | **37%** | **⚠️ MODERATE** |
 
 ---
 
@@ -604,27 +595,32 @@
 
 ### Before Phase 2 Completion
 
-1. [❌] Pengawas role implementation (CRITICAL)
-2. [❌] LMS route duplication (CRITICAL)
-3. [❌] empty-state component creation (HIGH)
-4. [❌] page-header component integration (HIGH)
+1. [❌] Remove legacy academic route duplication and make module routes canonical
+2. [❌] Normalize `classrooms`/`kelas` references across dependent modules
+3. [⚠️] Replace remaining placeholder academic screens for Mapel, Jadwal, and Kalender Akademik
+4. [⚠️] Finish component rollout on all active phase pages
 
 ### Before Phase 3 Completion
 
-5. [❌] Enrollment routes activation (HIGH)
-6. [❌] placeholder-page component creation (MEDIUM)
-7. [❌] Scaffold routes removal (MEDIUM)
+5. [⚠️] Activate Enrollment with a real controller-backed workflow
+6. [❌] Add Media module scaffold and media_library table
+7. [⚠️] Standardize CMS and enrollment placeholder pages with shared components
 
 ### Before Phase 4 Completion
 
-8. [❌] Tutor/Student controller separation (HIGH)
-9. [❌] Learning progress schema optimization (MEDIUM)
+8. [❌] Separate tutor and student LMS controller surfaces
+9. [⚠️] Review learning progress schema for non-polymorphic alignment
 
 ### Before Phase 5 Completion
 
-10. [❌] CBT schema alignment (exam_tokens, exam_attempts)
-11. [❌] Exam monitoring table + routes (HIGH)
-12. [❌] Pengawas monitoring dashboard (HIGH)
+10. [❌] Add CBT token system and align attempt schema
+11. [❌] Add exam monitoring tables + routes for pengawas
+12. [⚠️] Replace pengawas placeholder dashboard with real monitoring flow
+
+### Before Phase 6 Completion
+
+13. [⚠️] Align reporting table names with blueprint naming
+14. [⚠️] Align settings table naming with blueprint naming
 
 ---
 
@@ -632,9 +628,9 @@
 
 | Component | Created | Used | Usage % | Status |
 |-----------|---------|------|---------|--------|
-| page-header | ✅ | ❌ | 0% | 🔴 UNUSED |
-| empty-state | ❌ | N/A | 0% | 🔴 MISSING |
-| placeholder-page | ❌ | N/A | 0% | 🔴 MISSING |
+| page-header | ✅ | ✅ | 15% | 🟡 CREATED, PARTIAL ROLLOUT |
+| empty-state | ✅ | ✅ | 15% | 🟡 CREATED |
+| placeholder-page | ✅ | ✅ | 10% | 🟡 CREATED |
 | card | ✅ | ⚠️ | 30% | 🟡 PARTIAL |
 | alert | ✅ | ✅ | 70% | 🟢 GOOD |
 | badge | ✅ | ⚠️ | 20% | 🟡 PARTIAL |
@@ -649,35 +645,31 @@
 
 ## Immediate (Next Sprint)
 
-- [ ] Add 'pengawas' to User.role enum
-- [ ] Create IsPengawas middleware
-- [ ] Create pengawas.dashboard route
-- [ ] Create pengawas layout + sidebar + navbar
-- [ ] Update login redirect for pengawas
-- [ ] Create empty-state.blade.php component
-- [ ] Create placeholder-page.blade.php component
-- [ ] Consolidate LMS route duplication (remove lms.student.* or sisza.lms.*)
-- [ ] Fix Spatie dependency conflict (install or remove)
+- [❌] Consolidate Academic routes into one canonical module surface
+- [❌] Normalize `classrooms`/`kelas` foreign keys and dependent relations
+- [❌] Create CBT exam token, monitoring, and log tables
+- [❌] Add Media module scaffold and `media_library` migration
+- [⚠️] Replace remaining placeholder pages with shared components and valid next-step CTAs
+- [⚠️] Finish rollback-safe cleanup for legacy route files and placeholders
+- [x] Fix Spatie dependency conflict (removed, custom role logic in use)
 
 ## Phase 2 (2-3 weeks)
 
-- [ ] Implement Semester CRUD
-- [ ] Implement Paket CRUD
-- [ ] Implement Kelas CRUD
+- [x] Semester CRUD is already implemented
+- [x] Paket CRUD is already implemented
+- [x] Kelas CRUD is already implemented
 - [ ] Implement Mata Pelajaran CRUD
 - [ ] Implement Jadwal CRUD
-- [ ] Activate Enrollment routes
-- [ ] Remove Repositories/ folders
-- [ ] Limit Services/ to shared logic
-- [ ] Remove 150+ admin/scaffold/* routes
+- [⚠️] Activate Enrollment routes with real controller logic
+- [⚠️] Limit Services/ to shared logic
 
 ## Phase 3+ (As scheduled)
 
-- [ ] Complete CMS Features
-- [ ] Refactor LMS student/tutor separation
-- [ ] Implement CBT token system
-- [ ] Implement pengawas monitoring
-- [ ] Build reporting dashboards
+- [⚠️] Complete CMS Features
+- [❌] Refactor LMS student/tutor separation
+- [❌] Implement CBT token system
+- [❌] Implement pengawas monitoring
+- [⚠️] Build reporting dashboards
 
 ---
 

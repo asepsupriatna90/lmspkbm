@@ -5,16 +5,12 @@ namespace Modules\Settings\Http\Controllers;
 use Illuminate\Routing\Controller;
 use Illuminate\Http\Request;
 use App\User;
-use Modules\Settings\Services\PermissionService;
 
 class UserRoleController extends Controller
 {
-    protected $permissionService;
-
-    public function __construct(PermissionService $permissionService)
+    public function __construct()
     {
-        $this->middleware(['auth', 'role:admin']);
-        $this->permissionService = $permissionService;
+        $this->middleware(['auth', 'role.admin']);
     }
 
     /**

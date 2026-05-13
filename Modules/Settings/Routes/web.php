@@ -13,7 +13,7 @@ use Modules\Settings\Http\Controllers\SystemController;
 
 Route::group([
     'prefix' => 'admin/settings',
-    'middleware' => ['auth', 'role:admin'],
+    'middleware' => ['auth', 'role.admin'],
     'as' => 'settings.',
 ], function () {
     // Main settings dashboard

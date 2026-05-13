@@ -11,7 +11,7 @@
                 @if($progress && $progress->status === 'completed')
                     <span class="px-3 py-1 rounded bg-green-100 text-green-800">Selesai</span>
                 @else
-                    <form action="{{ route('lms.student.module.complete', ['id' => $module->id]) }}" method="POST">
+                    <form action="{{ route('siswa.lms.module.complete', ['id' => $module->id]) }}" method="POST">
                         @csrf
                         <button class="px-3 py-1 rounded bg-blue-600 text-white">Tandai Selesai</button>
                     </form>

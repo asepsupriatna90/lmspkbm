@@ -122,14 +122,16 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
         Route::redirect('settings', '/admin/settings/website')->name('settings');
     });
 
-    Route::prefix('cms')->name('cms.')->group(function () {
-        Route::get('posts', fn() => view('admin.cms.posts.index'))->name('posts.index');
-        Route::get('announcements', fn() => view('admin.cms.announcements.index'))->name('announcements.index');
-    });
+    // Route::prefix('lms')->name('lms.')->group(function () {
+    //     Route::get('/', fn() => redirect()->route('admin.pembelajaran.modules.index'))->name('index');
+    //     Route::get('announcements', fn() => view('admin.cms.announcements.index'))->name('announcements.index');
+    // });
 
     // ===== LMS / Pembelajaran Routes =====
+    // TODO: Implement in Phase 4
+    /*
     Route::prefix('pembelajaran')->name('pembelajaran.')->group(function () {
-        Route::get('/', fn() => redirect()->route('admin.lms.modules.index'))->name('index');
+        Route::get('/', fn() => redirect()->route('admin.pembelajaran.modules.index'))->name('index');
         Route::get('modules', [LmsModuleController::class, 'index'])->name('modules.index');
         Route::get('modules/create', [LmsModuleController::class, 'create'])->name('modules.create');
         Route::post('modules', [LmsModuleController::class, 'store'])->name('modules.store');
@@ -178,17 +180,18 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
             'message' => 'Sertifikat otomatis tersedia setelah syarat kelulusan terpenuhi.',
         ]))->name('certificates.index');
     });
+    */
 
-    Route::prefix('lms')->name('lms.')->group(function () {
-        Route::get('/', fn() => redirect()->route('admin.pembelajaran.index'))->name('index');
-        Route::redirect('modules', '/admin/pembelajaran/modules');
-        Route::redirect('materials', '/admin/pembelajaran/materials');
-        Route::redirect('assignments', '/admin/pembelajaran/assignments');
-        Route::redirect('quizzes', '/admin/pembelajaran/quizzes');
-        Route::redirect('progress', '/admin/pembelajaran/progress');
-        Route::redirect('grades', '/admin/pembelajaran/grades');
-        Route::redirect('certificates', '/admin/pembelajaran/certificates');
-    });
+    // Route::prefix('lms')->name('lms.')->group(function () {
+    //     Route::get('/', fn() => redirect()->route('admin.pembelajaran.index'))->name('index');
+    //     Route::redirect('modules', '/admin/pembelajaran/modules');
+    //     Route::redirect('materials', '/admin/pembelajaran/materials');
+    //     Route::redirect('assignments', '/admin/pembelajaran/assignments');
+    //     Route::redirect('quizzes', '/admin/pembelajaran/quizzes');
+    //     Route::redirect('progress', '/admin/pembelajaran/progress');
+    //     Route::redirect('grades', '/admin/pembelajaran/grades');
+    //     Route::redirect('certificates', '/admin/pembelajaran/certificates');
+    // });
 
     // ===== CBT Placeholder Routes =====
     Route::prefix('cbt')->name('cbt.')->group(function () {

@@ -139,7 +139,7 @@ class StudentController extends Controller
 
         $progress = $this->learningService->markProgress($user, $module, 'completed');
 
-        return redirect()->route('lms.student.module.show', ['id' => $module->id])
+        return redirect()->route('siswa.lms.module.show', ['id' => $module->id])
             ->with('success', 'Module marked complete');
     }
 

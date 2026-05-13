@@ -32,7 +32,7 @@
             [
                 'title' => 'Buat Modul',
                 'description' => 'Tambah materi pembelajaran',
-                'url' => $safeRoute('admin.lms.modules.index'),
+                'url' => $safeRoute('admin.pembelajaran.modules.index'),
                 'icon' => 'fa-book',
                 'bgColor' => 'bg-green-500'
             ],

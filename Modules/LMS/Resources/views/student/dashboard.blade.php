@@ -6,9 +6,9 @@
         $academic = $academic ?? [];
         $panelPrefix = $layout === 'layouts.tutor'
             ? 'tutor.lms'
-            : ($layout === 'layouts.admin' ? 'admin.pembelajaran' : 'lms.student');
-        $continueRoute = $modules->first() && $panelPrefix === 'lms.student'
-            ? route('lms.student.module.show', ['id' => $modules->first()->id])
+            : ($layout === 'layouts.admin' ? 'admin.pembelajaran' : 'siswa.lms');
+        $continueRoute = $modules->first() && $panelPrefix === 'siswa.lms'
+            ? route('siswa.lms.module.show', ['id' => $modules->first()->id])
             : route($panelPrefix . '.modules');
     @endphp
 
@@ -87,7 +87,7 @@
                                 </div>
                                 <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
                                     <span>{{ optional($module->kelas)->nama ?? '-' }}</span>
-                                    <a href="{{ $panelPrefix === 'lms.student' ? route('lms.student.module.show', ['id' => $module->id]) : route($panelPrefix . '.modules') }}" class="font-semibold text-blue-600">Buka</a>
+                                    <a href="{{ $panelPrefix === 'siswa.lms' ? route('siswa.lms.module.show', ['id' => $module->id]) : route($panelPrefix . '.modules') }}" class="font-semibold text-blue-600">Buka</a>
                                 </div>
                             </div>
                         </div>

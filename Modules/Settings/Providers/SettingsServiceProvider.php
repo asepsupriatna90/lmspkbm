@@ -4,8 +4,6 @@ namespace Modules\Settings\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Modules\Settings\Services\SettingService;
-use Modules\Settings\Services\BackupService;
-use Modules\Settings\Services\PermissionService;
 
 class SettingsServiceProvider extends ServiceProvider
 {
@@ -13,14 +11,6 @@ class SettingsServiceProvider extends ServiceProvider
     {
         $this->app->singleton(SettingService::class, function ($app) {
             return new SettingService();
-        });
-
-        $this->app->singleton(BackupService::class, function ($app) {
-            return new BackupService();
-        });
-
-        $this->app->singleton(PermissionService::class, function ($app) {
-            return new PermissionService();
         });
     }
 

@@ -55,7 +55,7 @@ class LmsModuleController extends Controller
 
         LearningModule::create($data);
 
-        return redirect()->route('admin.lms.modules.index')->with('success', 'Modul berhasil dibuat.');
+        return redirect()->route('admin.pembelajaran.modules.index')->with('success', 'Modul berhasil dibuat.');
     }
 
     public function edit($id)
@@ -94,7 +94,7 @@ class LmsModuleController extends Controller
 
         $module->update($data);
 
-        return redirect()->route('admin.lms.modules.index')->with('success', 'Modul diperbarui.');
+        return redirect()->route('admin.pembelajaran.modules.index')->with('success', 'Modul diperbarui.');
     }
 
     public function destroy($id)
@@ -102,6 +102,6 @@ class LmsModuleController extends Controller
         $module = LearningModule::findOrFail($id);
         $module->delete();
 
-        return redirect()->route('admin.lms.modules.index')->with('success', 'Modul dihapus.');
+        return redirect()->route('admin.pembelajaran.modules.index')->with('success', 'Modul dihapus.');
     }
 }

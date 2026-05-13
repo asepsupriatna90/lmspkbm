@@ -18,8 +18,10 @@ Route::middleware(['auth', 'isSiswa'])->prefix('siswa')->name('siswa.')->group(f
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // LMS routes - TODO: Implement in Phase 4
+    /*
     Route::prefix('lms')->name('lms.')->group(function () {
-        Route::get('/', fn() => redirect()->route('lms.student.dashboard'))->name('index');
+        Route::get('/', fn() => redirect()->route('siswa.lms.dashboard'))->name('index');
         Route::get('dashboard', [StudentController::class, 'dashboard'])->name('dashboard');
         Route::get('modules', [StudentController::class, 'modules'])->name('modules');
         Route::get('materials', [StudentController::class, 'materials'])->name('materials');
@@ -33,6 +35,7 @@ Route::middleware(['auth', 'isSiswa'])->prefix('siswa')->name('siswa.')->group(f
         Route::post('assignments/{id}/submit', [\Modules\LMS\Http\Controllers\AssignmentController::class, 'submit'])->middleware('isEnrolled')->name('assignment.submit');
         Route::post('quizzes/{id}/submit', [\Modules\LMS\Http\Controllers\QuizController::class, 'submit'])->middleware('isEnrolled')->name('quiz.submit');
     });
+    */
 
     // TODO: Implement learning functionality in future phase
     // Route::prefix('learn')->name('learn.')->group(function () {

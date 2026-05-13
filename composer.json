@@ -32,5 +32,8 @@
         "audit": {
             "block-insecure": false
         }
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.5"
     }
 }

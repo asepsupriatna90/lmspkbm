@@ -12,33 +12,15 @@ use Modules\Academic\Http\Controllers\Admin\AcademicYearController;
 |
 */
 
-// Admin Academic Routes - Tahun Ajaran (Phase 1)
-Route::middleware(['auth', 'isAdmin'])
-    ->prefix('admin/academic')
-    ->name('admin.academic.')
-    ->group(function () {
-        Route::get('/', fn () => redirect()->route('admin.academic.tahun-ajaran.index'))->name('index');
+// NOTE: Academic routes are canonicalized in Modules/Academic/Routes/admin.php
+// The module provider registers the full admin.academic.* route tree.
+// To avoid duplicate registrations, this file now provides only a lightweight
+// compatibility redirect for top-level access. Full CRUD is served by the module.
 
-        // Tahun Ajaran CRUD (Phase 1)
-        Route::get('tahun-ajaran', [AcademicYearController::class, 'index'])->name('tahun-ajaran.index');
-        Route::get('tahun-ajaran/create', [AcademicYearController::class, 'create'])->name('tahun-ajaran.create');
-        Route::post('tahun-ajaran', [AcademicYearController::class, 'store'])->name('tahun-ajaran.store');
-        Route::get('tahun-ajaran/{id}/edit', [AcademicYearController::class, 'edit'])->name('tahun-ajaran.edit');
-        Route::get('tahun-ajaran/{id}', [AcademicYearController::class, 'show'])->name('tahun-ajaran.show');
-        Route::put('tahun-ajaran/{id}', [AcademicYearController::class, 'update'])->name('tahun-ajaran.update');
-        Route::delete('tahun-ajaran/{id}', [AcademicYearController::class, 'destroy'])->name('tahun-ajaran.destroy');
-        Route::patch('tahun-ajaran/{id}/activate', [AcademicYearController::class, 'activate'])->name('tahun-ajaran.activate');
-        Route::patch('tahun-ajaran/{id}/archive', [AcademicYearController::class, 'archive'])->name('tahun-ajaran.archive');
-
-        Route::get('semester', fn () => view('admin.academic.semesters.index'))->name('semester.index');
-        Route::get('paket', fn () => view('admin.academic.pakets.index'))->name('paket.index');
-        Route::get('kelas', fn () => view('admin.academic.classrooms.index'))->name('kelas.index');
-        Route::get('mata-pelajaran', fn () => view('admin.academic.mapel.index'))->name('mapel.index');
-        Route::get('jadwal', fn () => view('admin.academic.schedules.index'))->name('jadwal.index');
-        Route::get('kalender-akademik', fn () => view('admin.academic.kalender.index'))->name('kalender.index');
-
-        // TODO: Implement Phase 2 features in future iterations
-    });
+Route::middleware(['web', 'auth'])->group(function () {
+    // Redirect top-level admin/academic to module-provided route name
+    Route::get('admin/academic', fn () => redirect()->route('admin.academic.index'));
+});
 
 // Enrollment Routes (part of academic)
 Route::middleware(['auth', 'isAdmin'])

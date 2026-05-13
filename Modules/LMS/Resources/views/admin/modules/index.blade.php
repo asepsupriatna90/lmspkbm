@@ -9,7 +9,7 @@
         contentClass="rounded-xl border border-gray-200 bg-white shadow-sm"
     >
         <x-slot name="headerActions">
-            <a href="{{ route('admin.lms.modules.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Tambah Modul</a>
+            <a href="{{ route('admin.pembelajaran.modules.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Tambah Modul</a>
         </x-slot>
 
         <div class="overflow-x-auto">
@@ -39,8 +39,8 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                <a href="{{ route('admin.lms.modules.edit', $m->id) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</a>
-                                <form action="{{ route('admin.lms.modules.destroy', $m->id) }}" method="post" class="inline" onsubmit="return confirm('Hapus modul ini?')">
+                                <a href="{{ route('admin.pembelajaran.modules.edit', $m->id) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</a>
+                                <form action="{{ route('admin.pembelajaran.modules.destroy', $m->id) }}" method="post" class="inline" onsubmit="return confirm('Hapus modul ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>

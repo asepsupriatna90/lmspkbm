@@ -19,6 +19,8 @@ Route::middleware(['auth', 'isTutor'])->prefix('tutor')->name('tutor.')->group(f
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // LMS routes - TODO: Implement in Phase 4
+    /*
     Route::prefix('lms')->name('lms.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('index');
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -32,6 +34,7 @@ Route::middleware(['auth', 'isTutor'])->prefix('tutor')->name('tutor.')->group(f
         Route::get('grades', [TutorLmsController::class, 'grades'])->name('grades');
         Route::get('certificates', [TutorLmsController::class, 'certificates'])->name('certificates');
     });
+    */
 
     // TODO: Implement classroom management in future phase
     // Route::resource('classrooms', ClassroomController::class);

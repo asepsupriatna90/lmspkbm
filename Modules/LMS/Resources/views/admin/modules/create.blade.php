@@ -8,7 +8,7 @@
         subtitle="Isi data modul pembelajaran baru."
         contentClass="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
     >
-        <form action="{{ route('admin.lms.modules.store') }}" method="post" class="space-y-4">
+        <form action="{{ route('admin.pembelajaran.modules.store') }}" method="post" class="space-y-4">
             @csrf
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Judul Modul</label>
@@ -63,7 +63,7 @@
 
             <x-slot name="actionButtons">
                 <button class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Simpan</button>
-                <a href="{{ route('admin.lms.modules.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700">Batal</a>
+                <a href="{{ route('admin.pembelajaran.modules.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700">Batal</a>
             </x-slot>
         </form>
     </x-page-structure>

@@ -30,3 +30,8 @@ Route::view('/unauthorized', 'errors.403')->name('unauthorized');
 Route::fallback(function () {
     return redirect()->route('login');
 });
+
+// Pengawas routes
+if (file_exists(__DIR__ . '/pengawas.php')) {
+    require __DIR__ . '/pengawas.php';
+}
