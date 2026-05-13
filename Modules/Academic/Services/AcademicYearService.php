@@ -7,64 +7,62 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Modules\Academic\Models\TahunAjaran;
-use Modules\Academic\Repositories\AcademicYearRepository;
-use Modules\Academic\Repositories\BaseRepository;
 
-
-class AcademicYearService extends BaseService
+class AcademicYearService
 {
+    protected TahunAjaran $model;
 
-    public function __construct(AcademicYearRepository $repository)
+    public function __construct(TahunAjaran $model)
     {
-        parent::__construct($repository);
+        $this->model = $model;
     }
 
-    /**
-     * Get active academic year (cached)
-     */
     public function getActiveAcademicYear(): ?TahunAjaran
     {
         return Cache::remember('active_academic_year', 3600, function () {
-            return $this->repository->getActive();
+            return $this->model->active()->first();
         });
     }
 
-    /**
-     * Get all academic years with filters
-     */
     public function getAllWithFilters(array $filters = []): Collection
     {
-        return $this->repository->getAllWithFilters($filters);
+        $query = $this->model->newQuery();
+
+        if (isset($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (isset($filters['search'])) {
+            $query->where('nama', 'like', '%' . $filters['search'] . '%');
+        }
+
+        if (isset($filters['year'])) {
+            $query->whereYear('tanggal_mulai', $filters['year']);
+        }
+
+        return $query->latest('id')->get();
     }
 
-    /**
-     * Create a new academic year
-     */
     public function create(array $data): TahunAjaran
     {
-        // Validate unique name
-        if (!$this->repository->isNameUnique($data['nama'])) {
+        if (!$this->isNameUnique($data['nama'])) {
             throw new Exception('Nama tahun ajaran sudah digunakan.');
         }
 
-        // Validate format (e.g., 2025/2026)
         if (!$this->validateYearFormat($data['nama'])) {
             throw new Exception('Format tahun ajaran harus: YYYY/YYYY (contoh: 2025/2026)');
         }
 
-        // Set default status if not provided
         if (!isset($data['status'])) {
             $data['status'] = 'draft';
         }
 
-        $tahunAjaran = $this->repository->create($data);
+        $tahunAjaran = $this->model->create($data);
 
-        // Auto-create semesters if requested
         if (isset($data['auto_create_semesters']) && $data['auto_create_semesters']) {
             $this->autoCreateSemesters($tahunAjaran);
         }
 
-        // Clear cache
         $this->clearCache();
 
         Log::info('Academic year created', ['id' => $tahunAjaran->id, 'nama' => $tahunAjaran->nama]);
@@ -72,24 +70,19 @@ class AcademicYearService extends BaseService
         return $tahunAjaran;
     }
 
-    /**
-     * Update academic year
-     */
     public function update(int $id, array $data): TahunAjaran
     {
-        // Validate unique name
-        if (isset($data['nama']) && !$this->repository->isNameUnique($data['nama'], $id)) {
+        if (isset($data['nama']) && !$this->isNameUnique($data['nama'], $id)) {
             throw new Exception('Nama tahun ajaran sudah digunakan.');
         }
 
-        // Validate format
         if (isset($data['nama']) && !$this->validateYearFormat($data['nama'])) {
             throw new Exception('Format tahun ajaran harus: YYYY/YYYY (contoh: 2025/2026)');
         }
 
-        $tahunAjaran = $this->repository->update($id, $data);
+        $tahunAjaran = $this->model->findOrFail($id);
+        $tahunAjaran->update($data);
 
-        // Clear cache
         $this->clearCache();
 
         Log::info('Academic year updated', ['id' => $id]);
@@ -97,107 +90,105 @@ class AcademicYearService extends BaseService
         return $tahunAjaran;
     }
 
-    /**
-     * Activate academic year
-     */
     public function activate(int $id): bool
     {
-        $result = $this->repository->activate($id);
+        $result = 
+            \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+                $this->model->where('status', 'active')->update(['status' => 'draft']);
+
+                $tahunAjaran = $this->model->find($id);
+                if (!$tahunAjaran) {
+                    return false;
+                }
+
+                return $tahunAjaran->activate();
+            });
 
         if ($result) {
-            // Clear cache
             $this->clearCache();
-
             Log::info('Academic year activated', ['id' => $id]);
         }
 
-        return $result;
+        return (bool) $result;
     }
 
-    /**
-     * Archive academic year
-     */
     public function archive(int $id): bool
     {
-        $result = $this->repository->archive($id);
+        $tahunAjaran = $this->model->find($id);
+        if (!$tahunAjaran) {
+            return false;
+        }
+
+        $result = $tahunAjaran->archive();
 
         if ($result) {
-            // Clear cache
             $this->clearCache();
-
             Log::info('Academic year archived', ['id' => $id]);
         }
 
         return $result;
     }
 
-    /**
-     * Delete academic year
-     */
     public function delete(int $id): bool
     {
-        // Check if can be deleted
-        if (!$this->repository->canDelete($id)) {
+        $tahunAjaran = $this->model->find($id);
+        if (!$tahunAjaran) {
+            return false;
+        }
+
+        if (!$tahunAjaran->canBeDeleted()) {
             throw new Exception('Tahun ajaran tidak dapat dihapus karena masih memiliki data terkait (kelas, semester, dll).');
         }
 
-        $result = $this->repository->delete($id);
+        $result = $tahunAjaran->delete();
 
         if ($result) {
-            // Clear cache
             $this->clearCache();
-
             Log::info('Academic year deleted', ['id' => $id]);
         }
 
-        return $result;
+        return (bool) $result;
     }
 
-    /**
-     * Get academic year with details
-     */
     public function getWithDetails(int $id): ?TahunAjaran
     {
-        return $this->repository->getWithRelations($id);
+        return $this->model->with(['semesters', 'kelas', 'calendars'])->find($id);
     }
 
-    /**
-     * Get statistics
-     */
     public function getStatistics(int $id): array
     {
-        return $this->repository->getStatistics($id);
+        $tahunAjaran = $this->model->find($id);
+
+        if (!$tahunAjaran) {
+            return [];
+        }
+
+        return [
+            'total_semesters' => $tahunAjaran->semesters()->count(),
+            'total_kelas' => $tahunAjaran->kelas()->count(),
+            'total_calendars' => $tahunAjaran->calendars()->count(),
+            'active_semesters' => $tahunAjaran->semesters()->where('status', 'active')->count(),
+        ];
     }
 
-    /**
-     * Get for dropdown
-     */
     public function getForDropdown(): Collection
     {
-        return $this->repository->getForDropdown();
+        return $this->model->orderBy('nama', 'desc')->get(['id', 'nama', 'status']);
     }
 
-    /**
-     * Validate year format (YYYY/YYYY)
-     */
     protected function validateYearFormat(string $nama): bool
     {
         return preg_match('/^\d{4}\/\d{4}$/', $nama);
     }
 
-    /**
-     * Auto-create semesters for academic year
-     */
     protected function autoCreateSemesters(TahunAjaran $tahunAjaran): void
     {
-        // Create Semester Ganjil
         $tahunAjaran->semesters()->create([
             'nama' => 'Semester Ganjil',
             'status' => 'draft',
             'order' => 1,
         ]);
 
-        // Create Semester Genap
         $tahunAjaran->semesters()->create([
             'nama' => 'Semester Genap',
             'status' => 'draft',
@@ -205,9 +196,6 @@ class AcademicYearService extends BaseService
         ]);
     }
 
-    /**
-     * Clear cache
-     */
     protected function clearCache(): void
     {
         Cache::forget('active_academic_year');

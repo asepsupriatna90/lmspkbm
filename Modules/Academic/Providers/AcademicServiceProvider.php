@@ -15,6 +15,7 @@ class AcademicServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(module_path('Academic', 'Resources/views'), 'academic');
         $this->loadMigrationsFrom(module_path('Academic', 'Database/Migrations'));
-        $this->loadRoutesFrom(module_path('Academic', 'Routes/scaffold.php'));
+        // Load the admin routes for Academic module. Scaffold routes were removed.
+        $this->loadRoutesFrom(module_path('Academic', 'Routes/admin.php'));
     }
 }
