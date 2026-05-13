@@ -3,6 +3,22 @@
 **Last Updated:** May 13, 2026  
 **Current Phase:** 1 → 2  
 
+Audit result: see `AUDIT_BLUEPRINT_COMPLIANCE.md` for a concise findings summary and critical action items.
+
+## Audit Summary (13 May 2026)
+
+- **Compliance snapshot:** Core & Academic foundations largely implemented, multiple Phase-2 features present. Several modules and database tables required by `MASTER_BLUEPRINT.md` are missing or incomplete.
+- **Critical non-compliance (action required):** `License`, `Subscription`, and `Billing` modules are not present in `Modules/` (required for license gating and plan management). CBT security tables `exam_tokens`, `exam_monitorings`, and `exam_logs` are missing. These gaps block Phase-5 CBT completeness and license-based feature gating.
+- **CBT status:** `Modules/CBT` contains `exams`, `questions`, `exam_sessions`, and `exam_results` but controllers and monitoring features are placeholder-only. Current `exam_results` schema is per-question (existing) and does not implement the canonical attempt-level `exam_attempts` design in the blueprint.
+- **Immediate recommended actions:**
+  - Create `Modules/License`, `Modules/Subscription`, and `Modules/Billing` modules (migrations, models, providers) as per `MASTER_BLUEPRINT.md`.
+  - Add CBT tables: `exam_tokens`, `exam_monitorings`, `exam_logs`, and refactor attempts schema toward `exam_attempts` + `exam_answers` to align with blueprint.
+  - Replace placeholder CBT controllers with implementation that emits monitoring logs and token validation for `pengawas` workflows.
+  - Add automated checks in CI to ensure required modules/tables exist before Phase gates.
+
+-- Audit performed: repository scan comparing `MASTER_BLUEPRINT.md` against actual `Modules/`, migrations, and key routes/controllers.
+
+
 ---
 
 ## NOTATION
@@ -501,6 +517,10 @@
 - [❌] Routes NOT created
 - [❌] BLOCKED: Required for CBT security
 
+Recommended: create migration `create_exam_tokens_table.php` with columns:
+  - `id`, `exam_id`, `token`, `expires_at`, `issued_by`, `max_uses`, `uses_count`, `metadata`, timestamps
+  - Artisan: `php artisan make:migration create_exam_tokens_table --create=exam_tokens`
+
 ## Exam Monitoring
 
 - [❌] Migration NOT created
@@ -508,11 +528,26 @@
 - [❌] Routes NOT created
 - [❌] BLOCKED: Required for pengawas role
 
+Recommended: create migration `create_exam_monitorings_table.php` with columns:
+  - `id`, `exam_id`, `exam_session_id`, `monitor_id` (pengawas), `event_type`, `payload` (json), `recorded_at`, timestamps
+  - Artisan: `php artisan make:migration create_exam_monitorings_table --create=exam_monitorings`
+
 ## Exam Logs (Anti-Cheat)
 
 - [❌] Migration NOT created
 - [❌] Routes NOT created
 - [❌] BLOCKED: Required for exam integrity
+
+Recommended: create migration `create_exam_logs_table.php` with columns:
+  - `id`, `exam_attempt_id` or `exam_session_id`, `user_id`, `event`, `ip_address`, `user_agent`, `metadata` (json), `created_at`
+  - Artisan: `php artisan make:migration create_exam_logs_table --create=exam_logs`
+
+Suggested schema change (align with `MASTER_BLUEPRINT.md`):
+- Add `exam_attempts` table (one row per attempt) and `exam_answers` (per-question answers linked to attempt). This simplifies grading and monitoring versus current per-question `exam_results`.
+- Artisan commands:
+  - `php artisan make:migration create_exam_attempts_table --create=exam_attempts`
+  - `php artisan make:migration create_exam_answers_table --create=exam_answers`
+
 
 ---
 
@@ -642,6 +677,21 @@
 ---
 
 # ACTION ITEMS
+
+## Updates Applied (13 May 2026)
+
+- **Scaffolding created:**
+  - `Modules/License` (module.json, provider, migration, entity)
+  - `Modules/Subscription` (module.json, provider, plans migration, entity)
+  - `Modules/Billing` (module.json, provider, invoices migration, entity)
+  - CBT migrations added: `exam_tokens`, `exam_monitorings`, `exam_logs`, `exam_attempts`, `exam_answers`
+
+- **Quick next steps:**
+  - Register new module providers or enable modules via `modules_statuses.json`.
+  - Run migrations: `php artisan migrate` (review DB backup first).
+  - Implement `License` validation service and wire plan gating in `Modules/Core`.
+
+- **License service:** `LicenseValidator` service and `license.valid` middleware alias scaffolded and registered in `Modules/Core` (basic behavior: key lookup, active status, 7-day grace). Middleware aborts `403` when license invalid.
 
 ## Immediate (Next Sprint)
 
