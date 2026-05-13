@@ -22,8 +22,8 @@ class UserRoleController extends Controller
      */
     public function index()
     {
-        $users = User::with('roles')->paginate(15);
-        $roles = ['super-admin', 'admin', 'tutor', 'pengawas', 'siswa', 'operator'];
+        $users = User::paginate(15);
+        $roles = ['admin', 'tutor', 'pengawas', 'siswa'];
 
         return view('settings::admin.users.index', [
             'title' => 'Pengguna & Role',
@@ -38,10 +38,12 @@ class UserRoleController extends Controller
     public function updateRole(Request $request, User $user)
     {
         $validated = $request->validate([
-            'role' => 'required|in:super-admin,admin,tutor,pengawas,siswa,operator',
+            'role' => 'required|in:admin,tutor,pengawas,siswa',
         ]);
 
-        $user->syncRoles($validated['role']);
+        // Use simple role string assignment (no spatie dependency)
+        $user->role = $validated['role'];
+        $user->save();
 
         return back()->with('success', 'Role pengguna berhasil diperbarui.');
     }

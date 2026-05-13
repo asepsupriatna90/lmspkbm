@@ -38,6 +38,11 @@ class User extends Authenticatable
         return $this->role === 'tutor';
     }
 
+    public function isPengawas(): bool
+    {
+        return $this->role === 'pengawas';
+    }
+
     public function isSiswa(): bool
     {
         return $this->role === 'siswa';
@@ -56,6 +61,10 @@ class User extends Authenticatable
 
         if ($this->isTutor()) {
             return 'tutor.dashboard';
+        }
+
+        if ($this->isPengawas()) {
+            return 'pengawas.dashboard';
         }
 
         return 'siswa.dashboard';

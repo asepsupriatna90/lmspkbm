@@ -42,6 +42,7 @@ class Kernel extends HttpKernel
 
         'isAdmin' => \Modules\Core\Http\Middleware\IsAdmin::class,
         'isTutor' => \Modules\Core\Http\Middleware\IsTutor::class,
+        'isPengawas' => \Modules\Core\Http\Middleware\IsPengawas::class,
         'isSiswa' => \Modules\Core\Http\Middleware\IsSiswa::class,
         'isEnrolled' => \Modules\LMS\Http\Middleware\EnsureEnrolled::class,
     ];
