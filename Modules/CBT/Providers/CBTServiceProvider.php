@@ -15,6 +15,6 @@ class CBTServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(module_path('CBT', 'Resources/views'), 'cbt');
         $this->loadMigrationsFrom(module_path('CBT', 'Database/Migrations'));
-        $this->loadRoutesFrom(module_path('CBT', 'Routes/scaffold.php'));
+        // Scaffold routes removed and archived; no module routes to load currently.
     }
 }

@@ -15,6 +15,6 @@ class ReportingServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(module_path('Reporting', 'Resources/views'), 'reporting');
         $this->loadMigrationsFrom(module_path('Reporting', 'Database/Migrations'));
-        $this->loadRoutesFrom(module_path('Reporting', 'Routes/scaffold.php'));
+        // Scaffold routes were archived; no routes to load for Reporting yet.
     }
 }

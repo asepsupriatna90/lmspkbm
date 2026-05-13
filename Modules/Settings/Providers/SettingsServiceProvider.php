@@ -30,7 +30,7 @@ class SettingsServiceProvider extends ServiceProvider
 
         // Load routes and views for the module
         $this->loadRoutesFrom(module_path('Settings', 'Routes/web.php'));
-        $this->loadRoutesFrom(module_path('Settings', 'Routes/scaffold.php'));
+        // Scaffold routes removed during cleanup.
         $this->loadViewsFrom(module_path('Settings', 'Resources/views'), 'settings');
     }
 }

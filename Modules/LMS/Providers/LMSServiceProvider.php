@@ -24,6 +24,6 @@ class LMSServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(module_path('LMS', 'Resources/views'), 'lms');
         $this->loadMigrationsFrom(module_path('LMS', 'Database/Migrations'));
-        $this->loadRoutesFrom(module_path('LMS', 'Routes/scaffold.php'));
+        // Scaffold routes removed; module routes will be added when implementing Phase 4.
     }
 }

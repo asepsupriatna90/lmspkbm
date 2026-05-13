@@ -27,6 +27,5 @@ class CMSServiceProvider extends ServiceProvider
 
         // Load CMS public/admin routes
         $this->loadRoutesFrom(module_path('CMS', 'Routes/web.php'));
-        $this->loadRoutesFrom(module_path('CMS', 'Routes/scaffold.php'));
     }
 }

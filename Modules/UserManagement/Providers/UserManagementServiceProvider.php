@@ -14,6 +14,6 @@ class UserManagementServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(module_path('UserManagement', 'Database/Migrations'));
-        $this->loadRoutesFrom(module_path('UserManagement', 'Routes/scaffold.php'));
+        // No module routes to load (scaffold routes were archived).
     }
 }
