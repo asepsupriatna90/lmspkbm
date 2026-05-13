@@ -43,8 +43,8 @@
                                 <form action="{{ route('settings.users.updateRole', $user) }}" method="POST" class="flex gap-2">
                                     @csrf
                                     <select name="role" class="text-sm px-2 py-1 border border-slate-200 rounded-lg">
-                                        @foreach($roles as $role)
-                                            <option value="{{ $role }}" {{ $user->roles->first()?->name === $role ? 'selected' : '' }}>
+                                            @foreach($roles as $role)
+                                            <option value="{{ $role }}" {{ (($user->role ?? null) === $role) ? 'selected' : '' }}>
                                                 {{ ucfirst(str_replace('-', ' ', $role)) }}
                                             </option>
                                         @endforeach
