@@ -1,0 +1,9 @@
+{
+    "name": "UserManagement",
+    "alias": "usermanagement",
+    "description": "User management module for admin user access and roles.",
+    "priority": 0,
+    "providers": [
+        "Modules\\UserManagement\\Providers\\UserManagementServiceProvider"
+    ]
+}

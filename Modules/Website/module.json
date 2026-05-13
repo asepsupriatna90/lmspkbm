@@ -1,0 +1,9 @@
+{
+    "name": "Website",
+    "alias": "website",
+    "description": "Public website and authentication portal for PKBM LMS + CBT",
+    "priority": 0,
+    "providers": [
+        "Modules\\Website\\Providers\\WebsiteServiceProvider"
+    ]
+}

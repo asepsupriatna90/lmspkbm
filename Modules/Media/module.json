@@ -1,0 +1,9 @@
+{
+    "name": "Media",
+    "alias": "media",
+    "description": "Media management module for PKBM LMS + CBT",
+    "priority": 2,
+    "providers": [
+        "Modules\\Media\\Providers\\MediaServiceProvider"
+    ]
+}

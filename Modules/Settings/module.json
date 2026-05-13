@@ -1,0 +1,9 @@
+{
+    "name": "Settings",
+    "alias": "settings",
+    "description": "System settings module for PKBM LMS.",
+    "priority": 0,
+    "providers": [
+        "Modules\\Settings\\Providers\\SettingsServiceProvider"
+    ]
+}

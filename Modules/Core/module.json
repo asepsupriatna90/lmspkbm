@@ -1,0 +1,9 @@
+{
+    "name": "Core",
+    "alias": "core",
+    "description": "Core module for PKBM LMS + CBT",
+    "priority": 0,
+    "providers": [
+        "Modules\\Core\\Providers\\CoreServiceProvider"
+    ]
+}

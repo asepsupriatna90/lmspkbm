@@ -1,0 +1,64 @@
+# Auto detect text files and normalize line endings to LF
+* text=auto
+
+# Declare files that will always have LF line endings on checkout
+.gitattributes text eol=lf
+.gitignore text eol=lf
+.editorconfig text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.xml text eol=lf
+
+# PHP
+*.php text eol=lf
+.php_cs text eol=lf
+.php_cs.dist text eol=lf
+phpstan.neon text eol=lf
+psalm.xml text eol=lf
+
+# JavaScript
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+.babelrc text eol=lf
+.eslintrc text eol=lf
+.prettierrc text eol=lf
+
+# CSS
+*.css text eol=lf
+*.scss text eol=lf
+*.sass text eol=lf
+*.less text eol=lf
+
+# Shell
+*.sh text eol=lf
+*.bash text eol=lf
+
+# Windows
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.mov binary
+*.mp4 binary
+*.mp3 binary
+*.gz binary
+*.zip binary
+*.7z binary
+*.ttf binary
+*.otf binary
+*.db binary
+*.sqlite binary
+
+# Diff is a binary file format and should be treated as such
+*.diff binary
+*.patch binary

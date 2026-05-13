@@ -1,0 +1,9 @@
+{
+    "name": "Academic",
+    "alias": "academic",
+    "description": "Academic module for PKBM LMS + CBT",
+    "priority": 0,
+    "providers": [
+        "Modules\\Academic\\Providers\\AcademicServiceProvider"
+    ]
+}

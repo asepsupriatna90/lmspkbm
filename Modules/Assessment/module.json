@@ -1,0 +1,9 @@
+{
+    "name": "Assessment",
+    "alias": "assessment",
+    "description": "Assessment module for PKBM LMS + CBT",
+    "priority": 0,
+    "providers": [
+        "Modules\\Assessment\\Providers\\AssessmentServiceProvider"
+    ]
+}

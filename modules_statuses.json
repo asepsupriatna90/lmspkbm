@@ -1,0 +1,15 @@
+{
+    "Academic": true,
+    "Assessment": true,
+    "CBT": true,
+    "Core": true,
+    "CMS": true,
+    "Enrollment": true,
+    "LMS": true,
+    "Media": true,
+    "Notification": true,
+    "Reporting": true,
+    "Settings": true,
+    "UserManagement": true,
+    "Website": true
+}

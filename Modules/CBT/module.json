@@ -1,0 +1,9 @@
+{
+    "name": "CBT",
+    "alias": "cbt",
+    "description": "CBT module for PKBM LMS + CBT",
+    "priority": 0,
+    "providers": [
+        "Modules\\CBT\\Providers\\CBTServiceProvider"
+    ]
+}

@@ -1,0 +1,9 @@
+{
+    "name": "Notification",
+    "alias": "notification",
+    "description": "Notification module for PKBM LMS + CBT",
+    "priority": 0,
+    "providers": [
+        "Modules\\Notification\\Providers\\NotificationServiceProvider"
+    ]
+}
