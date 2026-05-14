@@ -18,8 +18,8 @@ class SettingService
         $cacheKey = self::CACHE_PREFIX . $key;
 
         return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($key, $default) {
-            $setting = Setting::where('setting_key', $key)->first();
-            return $setting ? $setting->setting_value : $default;
+            $setting = Setting::where('key', $key)->first();
+            return $setting ? $setting->value : $default;
         });
     }
 
@@ -31,7 +31,7 @@ class SettingService
         $cacheKey = self::CACHE_PREFIX . 'group_' . $group;
 
         return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($group) {
-            return Setting::where('group', $group)->pluck('setting_value', 'setting_key')->toArray();
+            return Setting::where('group', $group)->pluck('value', 'key')->toArray();
         });
     }
 
@@ -53,7 +53,7 @@ class SettingService
     public function getAll()
     {
         return Setting::all()->groupBy('group')->map(function ($items) {
-            return $items->pluck('setting_value', 'setting_key');
+            return $items->pluck('value', 'key');
         });
     }
 
