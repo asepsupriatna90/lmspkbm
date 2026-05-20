@@ -7,7 +7,7 @@
     contentClass="border-0 bg-transparent shadow-none"
 >
     <x-slot name="headerActions">
-        <a href="{{ route('admin.website.gallery.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Tambah Galeri</a>
+        <a href="{{ route('admin.cms.gallery.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Tambah Galeri</a>
     </x-slot>
 
     @if($galleries->count())
@@ -31,8 +31,8 @@
                         {{ $gallery->status }}
                     </span>
                     <div class="flex gap-2">
-                        <a href="{{ route('admin.website.gallery.edit', $gallery) }}" class="text-sky-600 hover:text-sky-700 text-sm">Edit</a>
-                        <form action="{{ route('admin.website.gallery.destroy', $gallery) }}" method="POST" class="inline" onsubmit="return confirm('Hapus galeri ini?')">
+                        <a href="{{ route('admin.cms.gallery.edit', $gallery) }}" class="text-sky-600 hover:text-sky-700 text-sm">Edit</a>
+                        <form action="{{ route('admin.cms.gallery.destroy', $gallery) }}" method="POST" class="inline" onsubmit="return confirm('Hapus galeri ini?')">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-red-600 hover:text-red-700 text-sm">Hapus</button>
@@ -49,7 +49,7 @@
     </x-slot>
     @else
     <div class="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center text-slate-600">
-        <p>Belum ada galeri. <a href="{{ route('admin.website.gallery.create') }}" class="font-semibold text-sky-600 hover:underline">Buat galeri baru</a></p>
+        <p>Belum ada galeri. <a href="{{ route('admin.cms.gallery.create') }}" class="font-semibold text-sky-600 hover:underline">Buat galeri baru</a></p>
     </div>
     @endif
 </x-page-structure>

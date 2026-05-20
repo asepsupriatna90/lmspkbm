@@ -11,18 +11,24 @@ class AnnouncementController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('isAdmin');
+        $this->middleware('role.admin');
+    }
+
+    private function getAnnouncements()
+    {
+        return Announcement::latest('published_at')->paginate(15);
     }
 
     public function index()
     {
-        $announcements = Announcement::latest('published_at')->paginate(15);
-        return view('cms::admin.announcements.index', compact('announcements'));
+        $announcements = $this->getAnnouncements();
+        return view('cms::admin.announcements.page', compact('announcements'));
     }
 
     public function create()
     {
-        return view('cms::admin.announcements.create');
+        $announcements = $this->getAnnouncements();
+        return view('cms::admin.announcements.page', compact('announcements'))->with('openModal', 'create');
     }
 
     public function store(\Illuminate\Http\Request $request)
@@ -41,12 +47,15 @@ class AnnouncementController extends Controller
         }
 
         Announcement::create($data);
-        return redirect()->route('admin.cms.announcements.index')->with('success', 'Pengumuman dibuat.');
+        return redirect(route('admin.cms.announcements.index'))->with('success', 'Pengumuman dibuat.');
     }
 
     public function edit(Announcement $announcement)
     {
-        return view('cms::admin.announcements.edit', compact('announcement'));
+        $announcements = $this->getAnnouncements();
+        return view('cms::admin.announcements.page', compact('announcements'))
+            ->with('openModal', 'edit')
+            ->with('selectedAnnouncement', $announcement);
     }
 
     public function update(\Illuminate\Http\Request $request, Announcement $announcement)
@@ -65,18 +74,18 @@ class AnnouncementController extends Controller
         }
 
         $announcement->update($data);
-        return redirect()->route('admin.cms.announcements.index')->with('success', 'Pengumuman diperbarui.');
+        return redirect(route('admin.cms.announcements.index'))->with('success', 'Pengumuman diperbarui.');
     }
 
     public function destroy(Announcement $announcement)
     {
         $announcement->delete();
-        return redirect()->route('admin.cms.announcements.index')->with('success', 'Pengumuman dihapus.');
+        return redirect(route('admin.cms.announcements.index'))->with('success', 'Pengumuman dihapus.');
     }
 
     public function publish(Announcement $announcement)
     {
         $announcement->update(['status' => 'published', 'published_at' => $announcement->published_at ?? now()]);
-        return redirect()->route('admin.cms.announcements.index')->with('success', 'Pengumuman dipublikasikan.');
+        return redirect(route('admin.cms.announcements.index'))->with('success', 'Pengumuman dipublikasikan.');
     }
 }

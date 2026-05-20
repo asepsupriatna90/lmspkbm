@@ -4,16 +4,18 @@
 @php
     $content = $page->content ?? $fallback ?? '';
 @endphp
-<section class="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
-    <div class="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm">
-        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-sky-700">{{ $title ?? 'CMS Page' }}</p>
-        <h1 class="mt-4 text-4xl font-bold text-slate-950">{{ $heading ?? ($page->title ?? $title ?? 'Halaman') }}</h1>
-        <div class="prose mt-8 max-w-none prose-slate">
-            @if($page)
-                {!! nl2br(e($content)) !!}
-            @else
-                <p>{{ $content }}</p>
-            @endif
+<section class="container py-5">
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-body">
+            <p class="small text-uppercase text-sky-700 fw-semibold">{{ $title ?? 'CMS Page' }}</p>
+            <h1 class="mt-2 h2 fw-bold">{{ $heading ?? ($page->title ?? $title ?? 'Halaman') }}</h1>
+            <div class="mt-4">
+                @if($page)
+                    {!! nl2br(e($content)) !!}
+                @else
+                    <p>{{ $content }}</p>
+                @endif
+            </div>
         </div>
     </div>
 </section>

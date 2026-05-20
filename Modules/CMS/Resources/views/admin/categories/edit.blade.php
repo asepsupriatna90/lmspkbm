@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('content')
 <x-page-structure
@@ -6,7 +6,7 @@
     subtitle="Perbarui informasi kategori artikel."
     contentClass="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
 >
-    <form action="{{ route('admin.website.categories.update', $category) }}" method="POST" class="space-y-4">
+    <form action="{{ route('admin.cms.categories.update', $category) }}" method="POST" class="space-y-4">
         @csrf
         @method('PUT')
         <div>
@@ -23,7 +23,7 @@
         </div>
         <x-slot name="actionButtons">
             <button class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Perbarui</button>
-            <a href="{{ route('admin.website.categories.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700">Batal</a>
+            <a href="{{ route('admin.cms.categories.index') }}" class="inline-flex items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700">Batal</a>
         </x-slot>
     </form>
 </x-page-structure>

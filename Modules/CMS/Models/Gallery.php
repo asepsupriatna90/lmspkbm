@@ -19,13 +19,11 @@ class Gallery extends Model
         'status',
         'published_at',
         'created_by',
-        'images',
         'metadata',
     ];
 
     protected $casts = [
         'published_at' => 'datetime',
-        'images' => 'array',
         'metadata' => 'array',
     ];
 
@@ -34,8 +32,29 @@ class Gallery extends Model
         return $query->where('status', 'published');
     }
 
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'published');
+    }
+
     public function scopeRecent($query)
     {
         return $query->orderBy('published_at', 'desc');
+    }
+
+    public function galleryImages()
+    {
+        return $this->hasMany(GalleryImage::class)->ordered();
+    }
+
+    public function getCoverImageAttribute($value)
+    {
+        if ($value) {
+            return $value;
+        }
+
+        // Fallback to first gallery image
+        $firstImage = $this->galleryImages()->first();
+        return $firstImage ? $firstImage->image : null;
     }
 }

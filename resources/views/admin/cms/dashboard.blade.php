@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('title', 'Dashboard CMS')
 
@@ -9,7 +9,7 @@
             <div class="card-header border-0">
                 <h3 class="card-title">Dashboard CMS</h3>
                 <div class="card-tools">
-                    <span class="badge badge-warning">Sedang Dikembangkan</span>
+                    <x-badge type="warning">Sedang Dikembangkan</x-badge>
                 </div>
             </div>
             <div class="card-body">

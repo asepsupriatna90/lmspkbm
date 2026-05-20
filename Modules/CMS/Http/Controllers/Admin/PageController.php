@@ -11,12 +11,15 @@ class PageController extends Controller
     public function index()
     {
         $pages = Page::orderBy('created_at', 'desc')->paginate(10);
-        return view('cms::admin.pages.index', compact('pages'));
+        return view('cms::admin.pages.page', compact('pages'));
     }
 
     public function create()
     {
-        return view('cms::admin.pages.create');
+        return view('cms::admin.pages.page', array_merge(
+            ['pages' => Page::orderBy('created_at', 'desc')->paginate(10)],
+            ['openModal' => 'create']
+        ));
     }
 
     public function store(Request $request)
@@ -37,12 +40,15 @@ class PageController extends Controller
 
         Page::create($validated);
 
-        return redirect()->route('admin.website.pages.index')->with('success', 'Halaman berhasil dibuat');
+        return redirect()->route('admin.cms.pages.index')->with('success', 'Halaman berhasil dibuat');
     }
 
     public function edit(Page $page)
     {
-        return view('cms::admin.pages.edit', compact('page'));
+        return view('cms::admin.pages.page', array_merge(
+            ['pages' => Page::orderBy('created_at', 'desc')->paginate(10)],
+            ['openModal' => 'edit', 'selectedPage' => $page]
+        ));
     }
 
     public function update(Request $request, Page $page)
@@ -63,12 +69,12 @@ class PageController extends Controller
 
         $page->update($validated);
 
-        return redirect()->route('admin.website.pages.index')->with('success', 'Halaman berhasil diperbarui');
+        return redirect()->route('admin.cms.pages.index')->with('success', 'Halaman berhasil diperbarui');
     }
 
     public function destroy(Page $page)
     {
         $page->delete();
-        return redirect()->route('admin.website.pages.index')->with('success', 'Halaman berhasil dihapus');
+        return redirect()->route('admin.cms.pages.index')->with('success', 'Halaman berhasil dihapus');
     }
 }

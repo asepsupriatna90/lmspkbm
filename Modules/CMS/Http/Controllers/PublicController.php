@@ -72,7 +72,7 @@ class PublicController extends Controller
 
         $testimonials = collect([
             ['name' => 'Nadia', 'role' => 'Siswa', 'quote' => 'Portalnya rapi dan memudahkan saya belajar dari rumah.'],
-            ['name' => 'Pak Arif', 'role' => 'Tutor', 'quote' => 'Penilaian dan materi terpusat membuat kerja tutor lebih efisien.'],
+            ['name' => 'Pak Asep', 'role' => 'Tutor', 'quote' => 'Penilaian dan materi terpusat membuat kerja tutor lebih efisien.'],
             ['name' => 'Rina', 'role' => 'Wali', 'quote' => 'Informasi sekolah dan progress belajar lebih mudah dipantau.'],
         ]);
 
@@ -109,10 +109,10 @@ class PublicController extends Controller
         $page = Page::published()->where('slug', 'about')->first();
 
         return view('cms::public.page', [
-            'title' => 'Tentang PKBM',
-            'heading' => 'Tentang PKBM THI',
+            'title' => 'Tentang PKBM Smart Learning Platform',
+            'heading' => 'Tentang PKBM Smart Learning Platform',
             'page' => $page,
-            'fallback' => 'PKBM Tanwirul Hayat Insani adalah lembaga pendidikan alternatif yang mengutamakan pembelajaran fleksibel.',
+            'fallback' => 'PKBM Smart Learning Platform adalah platform pendidikan alternatif yang mengutamakan pembelajaran fleksibel.',
         ]);
     }
 
@@ -121,10 +121,10 @@ class PublicController extends Controller
         $page = Page::published()->where('slug', 'contact')->first();
 
         return view('cms::public.page', [
-            'title' => 'Kontak PKBM',
-            'heading' => 'Kontak PKBM THI',
+            'title' => 'Kontak PKBM Smart Learning Platform',
+            'heading' => 'Kontak PKBM Smart Learning Platform',
             'page' => $page,
-            'fallback' => 'Hubungi kami melalui email, telepon, atau datang langsung ke kantor PKBM.',
+            'fallback' => 'Hubungi PKBM Smart Learning Platform melalui email, telepon, atau datang langsung ke kantor kami.',
         ]);
     }
 

@@ -1,62 +1,49 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CMS Admin - PKBM THI</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-</head>
-<body class="bg-slate-100">
-    <div class="min-h-screen flex">
-        <!-- Sidebar -->
-        <aside class="w-64 bg-slate-900 text-white">
-            <div class="p-6 border-b border-slate-700">
-                <a href="{{ route('admin.dashboard') }}" class="text-xl font-bold">PKBM CMS</a>
+@extends('layouts.master')
+
+@section('title', 'CMS Admin')
+
+@section('navbar')
+    <nav class="navbar navbar-light bg-white border-bottom">
+        <div class="container-fluid px-3">
+            <span class="navbar-brand mb-0 h5">CMS Admin</span>
+            <div class="d-flex align-items-center gap-3">
+                <span class="small text-muted">{{ auth()->user()->name ?? 'Admin' }}</span>
+                <form action="{{ route('logout') }}" method="POST" class="d-inline">@csrf
+                    <button class="btn btn-link text-decoration-none">Logout</button>
+                </form>
             </div>
-            
-            <nav class="p-6 space-y-3">
-                <a href="{{ route('admin.website.index') }}" class="block px-4 py-2 rounded-lg hover:bg-slate-800">Dashboard</a>
-                <a href="{{ route('admin.website.articles.index') }}" class="block px-4 py-2 rounded-lg hover:bg-slate-800">Artikel</a>
-                <a href="{{ route('admin.website.announcements.index') }}" class="block px-4 py-2 rounded-lg hover:bg-slate-800">Pengumuman</a>
-                <a href="{{ route('admin.website.categories.index') }}" class="block px-4 py-2 rounded-lg hover:bg-slate-800">Kategori</a>
-                <a href="{{ route('admin.website.pages.index') }}" class="block px-4 py-2 rounded-lg hover:bg-slate-800">Halaman</a>
-                <a href="{{ route('admin.website.banners.index') }}" class="block px-4 py-2 rounded-lg hover:bg-slate-800">Banner</a>
-                <a href="{{ route('admin.website.gallery.index') }}" class="block px-4 py-2 rounded-lg hover:bg-slate-800">Galeri</a>
-            </nav>
-        </aside>
+        </div>
+    </nav>
+@endsection
 
-        <!-- Main Content -->
-        <main class="flex-1">
-            <!-- Topbar -->
-            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-                <h1 class="text-lg font-semibold text-slate-950">CMS Admin</h1>
-                <div class="flex items-center gap-4">
-                    <span class="text-sm text-slate-600">{{ auth()->user()->name ?? 'Admin' }}</span>
-                    <form action="{{ route('logout') }}" method="POST" class="inline">
-                        @csrf
-                        <button type="submit" class="text-sm text-slate-600 hover:text-slate-900">Logout</button>
-                    </form>
-                </div>
-            </header>
+@section('sidebar')
+    <aside class="p-3">
+        <div class="pb-2 mb-3 border-bottom">
+            <a href="{{ route('admin.dashboard') }}" class="h6 text-decoration-none">PKBM CMS</a>
+        </div>
+        <nav class="nav flex-column">
+            <a href="{{ route('admin.cms.index') }}" class="nav-link">Dashboard</a>
+            <a href="{{ route('admin.cms.posts.index') }}" class="nav-link">Artikel</a>
+            <a href="{{ route(\Illuminate\Support\Facades\Route::has('admin.cms.announcements.index') ? 'admin.cms.announcements.index' : 'admin.cms.announcements.index') }}" class="nav-link">Pengumuman</a>
+            <a href="{{ route('admin.cms.categories.index') }}" class="nav-link">Kategori</a>
+            <a href="{{ route('admin.cms.pages.index') }}" class="nav-link">Halaman</a>
+            <a href="{{ route('admin.cms.banners.index') }}" class="nav-link">Banner</a>
+            <a href="{{ route('admin.cms.gallery.index') }}" class="nav-link">Galeri</a>
+        </nav>
+    </aside>
+@endsection
 
-            <!-- Content -->
-            <div class="p-6">
-                @if(session('success'))
-                    <div class="mb-6 rounded-lg bg-green-50 border border-green-200 p-4 text-green-800">
-                        {{ session('success') }}
-                    </div>
-                @endif
+@section('content')
+    <div class="p-4">
+        @if(session('success'))
+            <div class="mb-3 alert alert-success">{{ session('success') }}</div>
+        @endif
 
-                @if(session('error'))
-                    <div class="mb-6 rounded-lg bg-red-50 border border-red-200 p-4 text-red-800">
-                        {{ session('error') }}
-                    </div>
-                @endif
+        @if(session('error'))
+            <div class="mb-3 alert alert-danger">{{ session('error') }}</div>
+        @endif
 
-                @yield('content')
-            </div>
-        </main>
+        @yield('content')
     </div>
-</body>
-</html>
+@endsection
+

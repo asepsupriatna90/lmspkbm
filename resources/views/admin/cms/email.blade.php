@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('title', 'Email Gateway')
 
@@ -22,7 +22,7 @@
                         <h3 class="card-title">Pengaturan Email Gateway</h3>
                     </div>
                     <div class="card-body">
-                        <span class="badge badge-warning">Sedang Dikembangkan</span>
+                        <x-badge type="warning">Sedang Dikembangkan</x-badge>
                     </div>
                 </div>
             </div>

@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('content')
 <x-page-structure
@@ -7,40 +7,40 @@
     contentClass="rounded-xl border border-gray-200 bg-white shadow-sm"
 >
     <x-slot name="headerActions">
-        <a href="{{ route('admin.website.articles.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Tambah Artikel</a>
+        <a href="{{ route('admin.cms.posts.create') }}" class="btn btn-primary d-inline-flex align-items-center rounded">Tambah Artikel</a>
     </x-slot>
 
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50">
+            <thead class="bg-light">
                 <tr>
-                    <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Judul</th>
-                    <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Kategori</th>
-                    <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Status</th>
-                    <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Aksi</th>
+                    <th class="px-3 py-2 text-start small fw-semibold text-secondary">Judul</th>
+                    <th class="px-3 py-2 text-start small fw-semibold text-secondary">Kategori</th>
+                    <th class="px-3 py-2 text-start small fw-semibold text-secondary">Status</th>
+                    <th class="px-3 py-2 text-start small fw-semibold text-secondary">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse($posts as $post)
                     <tr>
-                        <td class="px-4 py-3 text-sm text-slate-900">{{ $post->title }}</td>
-                        <td class="px-4 py-3 text-sm text-slate-600">{{ $post->category->name ?? '-' }}</td>
-                        <td class="px-4 py-3 text-sm text-slate-600">{{ $post->status }}</td>
-                        <td class="px-4 py-3 text-sm">
-                            <a href="{{ route('admin.website.articles.edit', $post) }}" class="text-sky-600">Edit</a>
-                            <form action="{{ route('admin.website.articles.destroy', $post) }}" method="POST" class="inline" onsubmit="return confirm('Hapus artikel ini?')">
+                        <td class="px-3 py-2 text-sm text-dark">{{ $post->title }}</td>
+                        <td class="px-3 py-2 text-sm text-secondary">{{ $post->category->name ?? '-' }}</td>
+                        <td class="px-3 py-2 text-sm text-secondary">{{ $post->status }}</td>
+                        <td class="px-3 py-2 text-sm">
+                            <a href="{{ route('admin.cms.posts.edit', $post) }}" class="text-sky-600">Edit</a>
+                            <form action="{{ route('admin.cms.posts.destroy', $post) }}" method="POST" class="inline" onsubmit="return confirm('Hapus artikel ini?')">
                                 @csrf
                                 @method('DELETE')
                                 <button class="ml-3 text-red-600">Hapus</button>
                             </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-500">Belum ada artikel.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                        <tr>
+                            <td>{{ $loop->iteration }}</td>
+                            <td><div class="fw-semibold">{{ $post->title }}</div></td>
+                            <td class="small text-muted">{{ $post->category->name ?? '-' }}</td>
+                            <td class="small text-muted">{{ $post->status }}</td>
+                            <td class="px-3 py-2 small">
+                            </td>
+                        </tr>
 
     <x-slot name="actionButtons">
         {{ $posts->links() }}

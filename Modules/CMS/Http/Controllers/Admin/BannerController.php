@@ -8,15 +8,23 @@ use Modules\CMS\Models\Banner;
 
 class BannerController extends Controller
 {
+    protected function pageContext(): array
+    {
+        return [
+            'banners' => Banner::orderBy('order', 'asc')->paginate(10),
+        ];
+    }
+
     public function index()
     {
-        $banners = Banner::orderBy('order', 'asc')->paginate(10);
-        return view('cms::admin.banners.index', compact('banners'));
+        return view('cms::admin.banners.page', $this->pageContext());
     }
 
     public function create()
     {
-        return view('cms::admin.banners.create');
+        return view('cms::admin.banners.page', array_merge($this->pageContext(), [
+            'openModal' => 'create',
+        ]));
     }
 
     public function store(Request $request)
@@ -32,12 +40,15 @@ class BannerController extends Controller
 
         Banner::create($validated);
 
-        return redirect()->route('admin.website.banners.index')->with('success', 'Banner berhasil dibuat');
+        return redirect()->route('admin.cms.banners.index')->with('success', 'Banner berhasil dibuat');
     }
 
     public function edit(Banner $banner)
     {
-        return view('cms::admin.banners.edit', compact('banner'));
+        return view('cms::admin.banners.page', array_merge($this->pageContext(), [
+            'openModal' => 'edit',
+            'selectedBanner' => $banner,
+        ]));
     }
 
     public function update(Request $request, Banner $banner)
@@ -53,12 +64,12 @@ class BannerController extends Controller
 
         $banner->update($validated);
 
-        return redirect()->route('admin.website.banners.index')->with('success', 'Banner berhasil diperbarui');
+        return redirect()->route('admin.cms.banners.index')->with('success', 'Banner berhasil diperbarui');
     }
 
     public function destroy(Banner $banner)
     {
         $banner->delete();
-        return redirect()->route('admin.website.banners.index')->with('success', 'Banner berhasil dihapus');
+        return redirect()->route('admin.cms.banners.index')->with('success', 'Banner berhasil dihapus');
     }
 }

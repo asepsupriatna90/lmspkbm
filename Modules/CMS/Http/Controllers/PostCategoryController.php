@@ -12,13 +12,13 @@ class PostCategoryController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('isAdmin');
+        $this->middleware('role.admin');
     }
 
     public function index()
     {
         $categories = PostCategory::orderBy('name')->paginate(20);
-        return view('cms::admin.categories.index', compact('categories'));
+        return view('cms::admin.categories.page', compact('categories'));
     }
 
     public function store(Request $request)
@@ -43,7 +43,10 @@ class PostCategoryController extends Controller
 
     public function edit(PostCategory $category)
     {
-        return view('cms::admin.categories.edit', compact('category'));
+        return view('cms::admin.categories.page', array_merge(
+            ['categories' => PostCategory::orderBy('name')->paginate(20)],
+            ['openModal' => 'edit', 'selectedCategory' => $category]
+        ));
     }
 
     public function update(Request $request, PostCategory $category)

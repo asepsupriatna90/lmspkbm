@@ -3,8 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>{{ $title ?? 'PKBM THI — Portal Digital' }}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>{{ $title ?? 'PKBM Smart Learning Platform — Portal Digital' }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}" rel="stylesheet">
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
     <style>
         [x-cloak] { display: none !important; }
@@ -67,7 +68,7 @@
     <footer class="border-t border-slate-200 bg-slate-50">
         <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-4 lg:px-8">
             <div>
-                <p class="text-base font-bold text-slate-900">PKBM THI</p>
+                <p class="text-base font-bold text-slate-900">PKBM Smart Learning Platform</p>
                 <p class="mt-3 text-sm leading-6 text-slate-600">Portal edukasi digital untuk LMS, CBT, dan informasi publik sekolah.</p>
             </div>
             <div>
@@ -89,10 +90,11 @@
             </div>
             <div>
                 <p class="text-sm font-semibold text-slate-900">Kontak</p>
-                <p class="mt-3 text-sm text-slate-600">info@pkbmthi.example</p>
+                <p class="mt-3 text-sm text-slate-600">info@pkbmslp.example</p>
                 <p class="mt-1 text-sm text-slate-600">+62 812 3456 7890</p>
             </div>
         </div>
     </footer>
 </body>
 </html>
+

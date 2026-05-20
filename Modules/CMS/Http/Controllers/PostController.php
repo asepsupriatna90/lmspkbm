@@ -15,19 +15,22 @@ class PostController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('isAdmin');
+        $this->middleware('role.admin');
     }
 
     public function index()
     {
         $posts = Post::orderBy('created_at','desc')->paginate(15);
-        return view('cms::admin.posts.index', compact('posts'));
+        return view('cms::admin.posts.page', compact('posts'));
     }
 
     public function create()
     {
         $categories = PostCategory::all();
-        return view('cms::admin.posts.create', compact('categories'));
+        return view('cms::admin.posts.page', array_merge(
+            ['posts' => Post::orderBy('created_at','desc')->paginate(15)],
+            ['categories' => $categories, 'openModal' => 'create']
+        ));
     }
 
     public function store(\Illuminate\Http\Request $request)
@@ -66,13 +69,16 @@ class PostController extends Controller
 
         $post = Post::create($data);
 
-        return redirect()->route('admin.cms.posts.index')->with('success', 'Artikel berhasil disimpan.');
+        return redirect(route('admin.cms.posts.index'))->with('success', 'Artikel berhasil disimpan.');
     }
 
     public function edit(Post $post)
     {
         $categories = PostCategory::all();
-        return view('cms::admin.posts.edit', compact('post', 'categories'));
+        return view('cms::admin.posts.page', array_merge(
+            ['posts' => Post::orderBy('created_at','desc')->paginate(15)],
+            ['categories' => $categories, 'openModal' => 'edit', 'selectedPost' => $post]
+        ));
     }
 
     public function update(\Illuminate\Http\Request $request, Post $post)
@@ -117,13 +123,13 @@ class PostController extends Controller
 
         $post->update($data);
 
-        return redirect()->route('admin.cms.posts.index')->with('success', 'Artikel berhasil diperbarui.');
+        return redirect(route('admin.cms.posts.index'))->with('success', 'Artikel berhasil diperbarui.');
     }
 
     public function destroy(Post $post)
     {
         $post->delete();
-        return redirect()->route('admin.cms.posts.index')->with('success', 'Artikel dihapus.');
+        return redirect(route('admin.cms.posts.index'))->with('success', 'Artikel dihapus.');
     }
 
     /**

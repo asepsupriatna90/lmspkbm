@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('content')
 <x-page-structure
@@ -7,7 +7,7 @@
     contentClass="border-0 bg-transparent shadow-none"
 >
     <x-slot name="filters">
-        <form action="{{ route('admin.website.categories.store') }}" method="POST" class="grid gap-4 md:grid-cols-3">
+        <form action="{{ route('admin.cms.categories.store') }}" method="POST" class="grid gap-4 md:grid-cols-3">
         @csrf
         <input type="text" name="name" placeholder="Nama kategori" class="rounded-2xl border px-4 py-3" />
         <input type="text" name="slug" placeholder="Slug opsional" class="rounded-2xl border px-4 py-3" />
@@ -31,8 +31,8 @@
                         <td class="px-4 py-3 text-sm text-slate-900">{{ $category->name }}</td>
                         <td class="px-4 py-3 text-sm text-slate-600">{{ $category->slug }}</td>
                         <td class="px-4 py-3 text-sm">
-                            <a href="{{ route('admin.website.categories.edit', $category) }}" class="text-sky-600">Edit</a>
-                            <form action="{{ route('admin.website.categories.destroy', $category) }}" method="POST" class="inline" onsubmit="return confirm('Hapus kategori ini?')">
+                            <a href="{{ route('admin.cms.categories.edit', $category) }}" class="text-sky-600">Edit</a>
+                            <form action="{{ route('admin.cms.categories.destroy', $category) }}" method="POST" class="inline" onsubmit="return confirm('Hapus kategori ini?')">
                                 @csrf
                                 @method('DELETE')
                                 <button class="ml-3 text-red-600">Hapus</button>

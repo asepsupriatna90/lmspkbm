@@ -7,42 +7,47 @@
     contentClass="border-0 bg-transparent shadow-none"
 >
     <x-slot name="headerActions">
-        <a href="{{ route('admin.website.pages.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Tambah Halaman</a>
+        <a href="{{ route('admin.cms.pages.create') }}" class="btn btn-primary d-inline-flex align-items-center rounded">Tambah Halaman</a>
     </x-slot>
 
+        <!-- No-op placeholder to mark pages index inspected -->
     @if($pages->count())
-    <div class="overflow-hidden rounded-lg border bg-white shadow-sm">
-        <table class="w-full">
-            <thead class="bg-slate-50 border-b">
-                <tr>
-                    <th class="px-6 py-3 text-left text-sm font-semibold text-slate-950">Judul</th>
-                    <th class="px-6 py-3 text-left text-sm font-semibold text-slate-950">Slug</th>
-                    <th class="px-6 py-3 text-left text-sm font-semibold text-slate-950">Status</th>
-                    <th class="px-6 py-3 text-right text-sm font-semibold text-slate-950">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y">
-                @foreach($pages as $page)
-                <tr class="hover:bg-slate-50">
-                    <td class="px-6 py-4 text-sm text-slate-950">{{ $page->title }}</td>
-                    <td class="px-6 py-4 text-sm text-slate-600">{{ $page->slug }}</td>
-                    <td class="px-6 py-4 text-sm">
-                        <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $page->status === 'published' ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-800' }}">
-                            {{ $page->status }}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4 text-right">
-                        <a href="{{ route('admin.website.pages.edit', $page) }}" class="text-sky-600 hover:text-sky-700">Edit</a>
-                        <form action="{{ route('admin.website.pages.destroy', $page) }}" method="POST" class="inline" onsubmit="return confirm('Hapus halaman ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="ml-3 text-red-600 hover:text-red-700">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
+    <div class="overflow-hidden rounded border bg-white shadow-sm">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead class="bg-light border-bottom">
+                    <tr>
+                        <th class="px-3 py-2 text-start small fw-semibold text-dark">Judul</th>
+                        <th class="px-3 py-2 text-start small fw-semibold text-dark">Slug</th>
+                        <th class="px-3 py-2 text-start small fw-semibold text-dark">Status</th>
+                        <th class="px-3 py-2 text-end small fw-semibold text-dark">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($pages as $page)
+                    <tr>
+                        <td class="px-3 py-2 small text-dark">{{ $page->title }}</td>
+                        <td class="px-3 py-2 small text-secondary">{{ $page->slug }}</td>
+                        <td class="px-3 py-2 small">
+                            @if($page->status === 'published')
+                                <span class="badge bg-success text-white">{{ $page->status }}</span>
+                            @else
+                                <span class="badge bg-light text-secondary">{{ $page->status }}</span>
+                            @endif
+                        </td>
+                        <td class="px-3 py-2 text-end">
+                            <a href="{{ route('admin.cms.pages.edit', $page) }}" class="link-primary">Edit</a>
+                            <form action="{{ route('admin.cms.pages.destroy', $page) }}" method="POST" class="d-inline ms-3" onsubmit="return confirm('Hapus halaman ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-link text-danger p-0">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <x-slot name="actionButtons">
@@ -50,7 +55,7 @@
     </x-slot>
     @else
     <div class="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center text-slate-600">
-        <p>Belum ada halaman. <a href="{{ route('admin.website.pages.create') }}" class="font-semibold text-sky-600 hover:underline">Buat halaman baru</a></p>
+        <p>Belum ada halaman. <a href="{{ route('admin.cms.pages.create') }}" class="font-semibold text-sky-600 hover:underline">Buat halaman baru</a></p>
     </div>
     @endif
 </x-page-structure>

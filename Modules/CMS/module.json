@@ -1,9 +1,10 @@
 {
     "name": "CMS",
     "alias": "cms",
-    "description": "Content Management System module for PKBM LMS + CBT",
+    "description": "Content Management System module for PKBM Smart Learning Platform",
     "priority": 1,
     "providers": [
         "Modules\\CMS\\Providers\\CMSServiceProvider"
     ]
 }
+

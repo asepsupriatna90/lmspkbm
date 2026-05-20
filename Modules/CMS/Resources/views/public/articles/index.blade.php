@@ -5,7 +5,7 @@
     <div class="max-w-2xl">
         <p class="text-sm font-semibold uppercase tracking-[0.3em] text-sky-700">Artikel</p>
         <h1 class="mt-4 text-4xl font-bold text-slate-950">Artikel Terbaru</h1>
-        <p class="mt-4 text-slate-600">Informasi, berita, dan update pembelajaran dari PKBM THI.</p>
+        <p class="mt-4 text-slate-600">Informasi, berita, dan update pembelajaran dari PKBM Smart Learning Platform.</p>
     </div>
 
     <div class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">

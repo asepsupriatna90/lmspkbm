@@ -1,69 +1,69 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @php use Illuminate\Support\Str; @endphp
 
 @section('title','Posts - CMS')
 
 @section('content')
-<div class="mb-6 flex items-center justify-between">
-    <h2 class="text-xl font-semibold">Artikel / Posts</h2>
-    <a href="{{ route('admin.cms.posts.create') }}" class="inline-flex items-center px-3 py-2 bg-blue-600 text-white rounded">Buat Artikel</a>
+<div class="mb-4 d-flex align-items-center justify-content-between">
+    <h2 class="h5 fw-semibold mb-0">Artikel / Posts</h2>
+    <a href="{{ route(\\Illuminate\\Support\\Facades\\Route::has('admin.cms.posts.create') ? 'admin.cms.posts.create' : 'admin.cms.posts.create') }}" class="btn btn-primary">Buat Artikel</a>
 </div>
 
 <div class="bg-white shadow rounded-lg">
-    <div class="p-4">
-        <form method="GET" class="flex space-x-2">
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul atau excerpt" class="border rounded px-3 py-2 flex-1">
-            <select name="status" class="border rounded px-2 py-2">
+    <div class="p-3">
+        <form method="GET" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari judul atau excerpt" class="form-control me-2">
+            <select name="status" class="form-select me-2">
                 <option value="">Semua Status</option>
                 <option value="draft" {{ request('status')==='draft' ? 'selected' : '' }}>Draft</option>
                 <option value="published" {{ request('status')==='published' ? 'selected' : '' }}>Published</option>
             </select>
-            <button class="px-3 py-2 bg-gray-800 text-white rounded">Filter</button>
+            <button class="btn btn-dark">Filter</button>
         </form>
     </div>
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dibuat</th>
-                    <th class="px-6 py-3"></th>
+                    <th class="px-3 py-2 small text-muted text-start">Judul</th>
+                    <th class="px-3 py-2 small text-muted text-start">Kategori</th>
+                    <th class="px-3 py-2 small text-muted text-start">Status</th>
+                    <th class="px-3 py-2 small text-muted text-start">Dibuat</th>
+                    <th class="px-3 py-2"></th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody>
                 @forelse($posts as $post)
                 <tr>
-                    <td class="px-6 py-4">
-                        <div class="text-sm font-medium text-gray-900">{{ $post->title }}</div>
-                        <div class="text-xs text-gray-500">{{ Str::limit($post->excerpt, 120) }}</div>
+                    <td class="px-3 py-2">
+                        <div class="fw-semibold small">{{ $post->title }}</div>
+                        <div class="small text-muted">{{ Str::limit($post->excerpt, 120) }}</div>
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-700">{{ $post->category?->name ?? '-' }}</td>
-                    <td class="px-6 py-4 text-sm">
+                    <td class="px-3 py-2 small text-secondary">{{ $post->category?->name ?? '-' }}</td>
+                    <td class="px-3 py-2 small">
                         @if($post->status === 'published')
-                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Published</span>
+                            <span class="badge bg-success">Published</span>
                         @elseif($post->status === 'draft')
-                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Draft</span>
+                            <span class="badge bg-warning text-dark">Draft</span>
                         @else
-                            <span class="px-2 py-1 bg-gray-100 text-gray-800 rounded text-xs">{{ ucfirst($post->status) }}</span>
+                            <span class="badge bg-secondary">{{ ucfirst($post->status) }}</span>
                         @endif
                     </td>
-                    <td class="px-6 py-4 text-sm text-gray-600">{{ optional($post->created_at)->format('d M Y') }}</td>
-                    <td class="px-6 py-4 text-right text-sm">
-                        <a href="{{ route('admin.cms.posts.edit', $post) }}" class="text-indigo-600 mr-2">Edit</a>
-                        <form action="{{ route('admin.cms.posts.destroy', $post) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus artikel?');">
+                    <td class="px-3 py-2 small text-secondary">{{ optional($post->created_at)->format('d M Y') }}</td>
+                    <td class="px-3 py-2 text-end small">
+                        <a href="{{ route(\\Illuminate\\Support\\Facades\\Route::has('admin.cms.posts.edit') ? 'admin.cms.posts.edit' : 'admin.cms.posts.edit', $post) }}" class="link-primary me-2">Edit</a>
+                        <form action="{{ route(\\Illuminate\\Support\\Facades\\Route::has('admin.cms.posts.destroy') ? 'admin.cms.posts.destroy' : 'admin.cms.posts.destroy', $post) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus artikel?');">
                             @csrf
                             @method('DELETE')
-                            <button class="text-red-600">Hapus</button>
+                            <button class="btn btn-link text-danger p-0">Hapus</button>
                         </form>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">Belum ada artikel.</td>
+                    <td colspan="5" class="px-3 py-5 text-center text-muted">Belum ada artikel.</td>
                 </tr>
                 @endforelse
             </tbody>

@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('title','Edit Post - CMS')
 
@@ -8,7 +8,7 @@
 </div>
 
 <div class="bg-white shadow rounded-lg p-6">
-    <form action="{{ route('admin.cms.posts.update', $post) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route(\\Illuminate\\Support\\Facades\\Route::has('admin.cms.posts.update') ? 'admin.cms.posts.update' : 'admin.cms.posts.update', $post) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -59,7 +59,7 @@
 
         <div class="mt-4">
             <button class="px-4 py-2 bg-blue-600 text-white rounded">Simpan Perubahan</button>
-            <a href="{{ route('admin.cms.posts.index') }}" class="ml-2 text-gray-600">Batal</a>
+            <a href="{{ route(\\Illuminate\\Support\\Facades\\Route::has('admin.cms.posts.index') ? 'admin.cms.posts.index' : 'admin.cms.posts.index') }}" class="ml-2 text-gray-600">Batal</a>
         </div>
     </form>
 </div>
