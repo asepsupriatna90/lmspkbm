@@ -1,25 +1,21 @@
 {{-- Statistic Card Component --}}
-<div class="bg-white rounded-lg shadow p-6 {{ $class ?? '' }}">
-    <div class="flex items-center">
+<div class="card {{ $class ?? '' }}">
+    <div class="card-body d-flex align-items-center">
         <div class="flex-shrink-0">
-            <div class="w-12 h-12 {{ $bgColor ?? 'bg-blue-500' }} rounded-lg flex items-center justify-center">
-                <i class="fas {{ $icon ?? 'fa-chart-bar' }} text-white text-lg"></i>
+            <div class="d-flex align-items-center justify-content-center rounded me-3" style="width:48px;height:48px; background:var(--bs-primary);">
+                <i class="fas {{ $icon ?? 'fa-chart-bar' }} text-white"></i>
             </div>
         </div>
-        <div class="ml-4 flex-1">
-            <dt class="text-sm font-medium text-gray-500 truncate">
-                {{ $title ?? 'Statistic' }}
-            </dt>
-            <dd class="text-2xl font-semibold text-gray-900">
-                {{ $value ?? '0' }}
-            </dd>
+        <div class="flex-grow-1">
+            <dt class="small text-muted mb-0">{{ $title ?? 'Statistic' }}</dt>
+            <dd class="h4 mb-0">{{ $value ?? '0' }}</dd>
             @if(isset($change))
-                <div class="flex items-center mt-1">
-                    <span class="text-sm {{ $changeType === 'increase' ? 'text-green-600' : 'text-red-600' }}">
-                        <i class="fas fa-arrow-{{ $changeType === 'increase' ? 'up' : 'down' }} mr-1"></i>
+                <div class="mt-1 small">
+                    <span class="{{ $changeType === 'increase' ? 'text-success' : 'text-danger' }}">
+                        <i class="fas fa-arrow-{{ $changeType === 'increase' ? 'up' : 'down' }} me-1"></i>
                         {{ $change }}%
                     </span>
-                    <span class="text-sm text-gray-500 ml-2">vs last month</span>
+                    <span class="text-muted ms-2">vs last month</span>
                 </div>
             @endif
         </div>

@@ -4,20 +4,15 @@
     'message' => 'Loading...',
     'spinner' => true,
     'fullscreen' => true,
-    'bgColor' => 'bg-black/50',
+    'bgColor' => 'rgba(0,0,0,0.5)',
     'textColor' => 'text-white'
 ])
 
-<div
-    x-show="{{ $show ? 'true' : 'false' }}"
-    x-transition
-    class="{{ $fullscreen ? 'fixed inset-0' : 'absolute inset-0' }} {{ $bgColor }} flex items-center justify-center z-50"
-    style="display: none;"
->
-    <div class="bg-white rounded-lg shadow-xl p-6 flex items-center space-x-4">
+<div x-show="{{ $show ? 'true' : 'false' }}" x-transition class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="display:none; background: {{ $bgColor }}; z-index:1050;">
+    <div class="bg-white rounded shadow p-4 d-flex align-items-center gap-3 {{ $textColor }}">
         @if($spinner)
-            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
         @endif
-        <div class="text-gray-700 font-medium">{{ $message }}</div>
+        <div class="fw-medium">{{ $message }}</div>
     </div>
 </div>

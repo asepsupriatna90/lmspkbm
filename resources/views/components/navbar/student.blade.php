@@ -12,6 +12,6 @@
 <x-navbar
     :title="$title"
     :extraActions="$extraActions"
-    bgColor="bg-blue-50"
-    borderColor="border-blue-200"
+    bgColor="bg-light"
+    borderColor="border-light"
 />

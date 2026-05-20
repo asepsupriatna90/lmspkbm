@@ -1,4 +1,5 @@
-{{-- Card Component --}}
+{{-- Unified Card Component --}}
+{{-- Supports optional header, description, footer, and hover state --}}
 @props([
     'header' => null,
     'description' => null,
@@ -12,25 +13,22 @@
     'class' => ''
 ])
 
-<div class="{{ $bgColor }} {{ $borderColor }} border {{ $shadow }} {{ $rounded }} {{ $hover ? 'hover:shadow-md transition-shadow duration-200' : '' }} {{ $class }}">
-    {{-- Header --}}
+<div class="card {{ $class }}">
     @if($header)
-        <div class="border-b border-gray-200 px-6 py-4">
-            <h3 class="text-lg font-semibold text-gray-900">{{ $header }}</h3>
+        <div class="card-header">
+            <h3 class="h5 mb-0">{{ $header }}</h3>
             @if($description)
-                <p class="mt-1 text-sm text-gray-600">{{ $description }}</p>
+                <p class="small text-muted mb-0">{{ $description }}</p>
             @endif
         </div>
     @endif
 
-    {{-- Body --}}
-    <div class="{{ $padding }} {{ $header ? '' : 'pt-6' }}">
+    <div class="card-body {{ $padding }}">
         {{ $slot }}
     </div>
 
-    {{-- Footer --}}
     @if($footer)
-        <div class="border-t border-gray-200 px-6 py-4 bg-gray-50">
+        <div class="card-footer bg-light">
             {{ $footer }}
         </div>
     @endif

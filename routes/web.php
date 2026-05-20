@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
+use Modules\Website\Http\Controllers\WebsiteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 | Core authentication and fallback routes.
 |
 */
+
+// Website public routes
+Route::get('/', [WebsiteController::class, 'index'])->name('website.home');
+Route::get('/galleries', [WebsiteController::class, 'galleries'])->name('website.galleries');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', fn() => view('auth.login'))->name('login');
@@ -26,10 +31,6 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->name('logout');
 
 Route::view('/unauthorized', 'errors.403')->name('unauthorized');
-
-Route::fallback(function () {
-    return redirect()->route('login');
-});
 
 // Pengawas routes
 if (file_exists(__DIR__ . '/pengawas.php')) {

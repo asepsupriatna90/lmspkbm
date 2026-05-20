@@ -1,3 +1,14 @@
+@props(['id' => 'modal', 'show' => false, 'size' => 'md'])
+
+<div x-data="{ open: @json($show) }" x-show="open" x-cloak class="modal d-block" style="background: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-dialog-centered {{ $size === 'sm' ? 'modal-sm' : ($size === 'lg' ? 'modal-lg' : ($size === 'xl' ? 'modal-xl' : '')) }}">
+        <div class="modal-content">
+            <div class="modal-body">
+                {{ $slot }}
+            </div>
+        </div>
+    </div>
+</div>
 {{-- Modal Component --}}
 @props([
     'id' => null,
@@ -32,8 +43,8 @@
     ])->filter()->implode(' ');
 
     $dialogClasses = collect([
-        'relative w-full mx-auto bg-white rounded-lg shadow-xl',
-        $fullscreen ? 'h-full rounded-none' : '',
+        'modal-dialog',
+        $fullscreen ? 'h-100' : '',
         $sizeClasses[$size] ?? $sizeClasses['md']
     ])->filter()->implode(' ');
 
@@ -44,71 +55,38 @@
     ])->filter()->implode(' ');
 @endphp
 
-{{-- Modal Container --}}
+{{-- Modal Container (Bootstrap-styled with Alpine bindings) --}}
 <div
     x-data="{ show: {{ $show ? 'true' : 'false' }} }"
     x-show="show"
-    x-transition:enter="ease-out duration-300"
-    x-transition:enter-start="opacity-0"
-    x-transition:enter-end="opacity-100"
-    x-transition:leave="ease-in duration-200"
-    x-transition:leave-start="opacity-100"
-    x-transition:leave-end="opacity-0"
     id="{{ $modalId }}"
-    class="{{ $modalClasses }}"
-    style="display: none;"
+    style="display:none;"
     @keydown.escape.window="if ({{ $keyboard ? 'true' : 'false' }}) show = false"
 >
     {{-- Backdrop --}}
-    <div
-        x-show="show"
-        x-transition:enter="ease-out duration-300"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="ease-in duration-200"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        class="fixed inset-0 bg-black bg-opacity-50"
-        @click="if ('{{ $backdrop }}' !== 'static') show = false"
-    ></div>
+    <div x-show="show" style="position:fixed; inset:0; background: rgba(0,0,0,0.5);" @click="if ('{{ $backdrop }}' !== 'static') show = false"></div>
 
-    {{-- Modal Dialog --}}
-    <div
-        x-show="show"
-        x-transition:enter="ease-out duration-300"
-        x-transition:enter-start="opacity-0 scale-95"
-        x-transition:enter-end="opacity-100 scale-100"
-        x-transition:leave="ease-in duration-200"
-        x-transition:leave-start="opacity-100 scale-100"
-        x-transition:leave-end="opacity-0 scale-95"
-        class="{{ $dialogClasses }} {{ $centered ? 'my-auto' : '' }}"
-    >
-        {{-- Modal Content --}}
-        <div class="{{ $contentClasses }}">
-            {{-- Header --}}
-            @if($title)
-                <div class="flex items-center justify-between p-6 border-b border-gray-200">
-                    <h3 class="text-lg font-semibold text-gray-900">{{ $title }}</h3>
-                    <button
-                        @click="show = false"
-                        class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-full p-1"
-                    >
-                        <i class="fas fa-times"></i>
-                    </button>
+    {{-- Modal Dialog (Bootstrap structure) --}}
+    <div x-show="show" class="modal d-block" style="position:fixed; inset:0; z-index:1050;">
+        <div class="modal-dialog {{ $size === 'sm' ? 'modal-sm' : ($size === 'lg' ? 'modal-lg' : ($size === 'xl' ? 'modal-xl' : '')) }} {{ $centered ? 'modal-dialog-centered' : '' }}">
+            <div class="modal-content">
+                @if($title)
+                    <div class="modal-header">
+                        <h5 class="modal-title">{{ $title }}</h5>
+                        <button type="button" class="btn-close" aria-label="Close" @click="show = false"></button>
+                    </div>
+                @endif
+
+                <div class="modal-body">
+                    {{ $slot }}
                 </div>
-            @endif
 
-            {{-- Body --}}
-            <div class="flex-1 {{ $title ? 'p-6' : 'p-6 pt-0' }}">
-                {{ $slot }}
+                @hasSection('footer')
+                    <div class="modal-footer">
+                        @yield('footer')
+                    </div>
+                @endif
             </div>
-
-            {{-- Footer --}}
-            @hasSection('footer')
-                <div class="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50">
-                    @yield('footer')
-                </div>
-            @endif
         </div>
     </div>
 </div>

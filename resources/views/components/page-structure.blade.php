@@ -1,38 +1,38 @@
 @props([
     'title',
     'subtitle' => null,
-    'contentClass' => 'rounded-xl border border-gray-200 bg-white shadow-sm',
+    'contentClass' => 'card',
 ])
 
-<div class="space-y-6">
-    <section class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+<div class="mb-4">
+    <section class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between mb-3">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">{{ $title }}</h1>
+            <h1 class="h4 mb-0">{{ $title }}</h1>
             @if($subtitle)
-                <p class="mt-1 text-sm text-gray-600">{{ $subtitle }}</p>
+                <p class="small text-muted mb-0">{{ $subtitle }}</p>
             @endif
         </div>
 
         @isset($headerActions)
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="mt-3 mt-lg-0">
                 {{ $headerActions }}
             </div>
         @endisset
     </section>
 
     @isset($filters)
-        <section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <section class="card mb-3 p-3">
             {{ $filters }}
         </section>
     @endisset
 
-    <section class="{{ $contentClass }}">
+    <section class="{{ $contentClass }} p-3">
         {{ $slot }}
     </section>
 
     @isset($actionButtons)
-        <section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <div class="flex flex-wrap items-center gap-2">
+        <section class="card mt-3 p-3">
+            <div>
                 {{ $actionButtons }}
             </div>
         </section>

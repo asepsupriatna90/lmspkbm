@@ -1,18 +1,34 @@
-@props(['variant' => 'gray'])
+@props(['type' => 'secondary', 'class' => ''])
 
 @php
-    $colors = [
-        'gray' => 'bg-gray-100 text-gray-800',
-        'indigo' => 'bg-indigo-100 text-indigo-800',
-        'green' => 'bg-green-100 text-green-800',
-        'yellow' => 'bg-yellow-100 text-yellow-800',
-        'red' => 'bg-red-100 text-red-800',
-        'blue' => 'bg-blue-100 text-blue-800',
-        'purple' => 'bg-purple-100 text-purple-800',
-        'pink' => 'bg-pink-100 text-pink-800',
+    $map = [
+        'primary' => 'bg-primary text-white',
+        'secondary' => 'bg-secondary text-white',
+        'info' => 'bg-info text-white',
+        'success' => 'bg-success text-white',
+        'warning' => 'bg-warning text-dark',
+        'danger' => 'bg-danger text-white',
+        'light' => 'bg-light text-dark',
+        'dark' => 'bg-dark text-white',
     ];
+
+    $color = $map[$type] ?? $map['secondary'];
+    $classes = 'badge rounded-pill ' . $class;
+    $colorClass = str_replace(' ', ' ', $color);
+    // Prefer using Bootstrap `badge` variants where appropriate
+    $variantClass = match($type) {
+        'primary' => 'bg-primary',
+        'secondary' => 'bg-secondary',
+        'info' => 'bg-info',
+        'success' => 'bg-success',
+        'warning' => 'bg-warning text-dark',
+        'danger' => 'bg-danger',
+        'light' => 'bg-light text-dark',
+        'dark' => 'bg-dark',
+        default => 'bg-secondary'
+    };
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ' . ($colors[$variant] ?? $colors['gray'])]) }}>
+<span {{ $attributes->merge(['class' => trim('badge rounded-pill ' . ($variantClass ?? '') . ' ' . $class)]) }}>
     {{ $slot }}
 </span>

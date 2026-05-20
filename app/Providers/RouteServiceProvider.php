@@ -51,6 +51,12 @@ class RouteServiceProvider extends ServiceProvider
                 ->prefix('api')
                 ->namespace($this->namespace)
                 ->group(base_path('routes/api.php'));
+
+            Route::middleware('web')->group(function () {
+                Route::fallback(function () {
+                    return redirect()->route('login');
+                });
+            });
         });
     }
 
@@ -58,6 +64,19 @@ class RouteServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('cbt-cbt-actions', function (Request $request) {
+            return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // CBT specific rate limiting for high-concurrency protection
+        RateLimiter::for('cbt-autosave', function (Request $request) {
+            return Limit::perMinute(12)->by($request->user()?->id ?: $request->ip()); // 1 autosave per 5 seconds
+        });
+
+        RateLimiter::for('cbt-submit', function (Request $request) {
+            return Limit::perMinute(2)->by($request->user()?->id ?: $request->ip()); // 1 submit per 30 seconds
         });
     }
 }

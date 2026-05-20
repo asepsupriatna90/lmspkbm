@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Core\Http\Controllers\Siswa\DashboardController;
+use Modules\CBT\Http\Controllers\StudentController as CbtStudentController;
 use Modules\LMS\Http\Controllers\StudentController;
 
 /*
@@ -13,16 +14,13 @@ use Modules\LMS\Http\Controllers\StudentController;
 |
 */
 
-Route::middleware(['auth', 'isSiswa'])->prefix('siswa')->name('siswa.')->group(function () {
+Route::middleware(['auth', 'role.siswa'])->prefix('siswa')->name('siswa.')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // LMS routes - TODO: Implement in Phase 4
-    /*
-    Route::prefix('lms')->name('lms.')->group(function () {
-        Route::get('/', fn() => redirect()->route('siswa.lms.dashboard'))->name('index');
-        Route::get('dashboard', [StudentController::class, 'dashboard'])->name('dashboard');
+    Route::prefix('lms')->name('lms.')->middleware(['license.valid', 'plan.check:lms'])->group(function () {
+        Route::get('/', fn () => redirect()->route('siswa.lms.modules'))->name('index');
         Route::get('modules', [StudentController::class, 'modules'])->name('modules');
         Route::get('materials', [StudentController::class, 'materials'])->name('materials');
         Route::get('assignments', [StudentController::class, 'assignments'])->name('assignments');
@@ -30,12 +28,7 @@ Route::middleware(['auth', 'isSiswa'])->prefix('siswa')->name('siswa.')->group(f
         Route::get('progress', [StudentController::class, 'progress'])->name('progress');
         Route::get('grades', [StudentController::class, 'grades'])->name('grades');
         Route::get('certificates', [StudentController::class, 'certificates'])->name('certificates');
-        Route::get('modules/{id}', [StudentController::class, 'showModule'])->middleware('isEnrolled')->name('module.show');
-        Route::post('modules/{id}/complete', [StudentController::class, 'markComplete'])->middleware('isEnrolled')->name('module.complete');
-        Route::post('assignments/{id}/submit', [\Modules\LMS\Http\Controllers\AssignmentController::class, 'submit'])->middleware('isEnrolled')->name('assignment.submit');
-        Route::post('quizzes/{id}/submit', [\Modules\LMS\Http\Controllers\QuizController::class, 'submit'])->middleware('isEnrolled')->name('quiz.submit');
     });
-    */
 
     // TODO: Implement learning functionality in future phase
     // Route::prefix('learn')->name('learn.')->group(function () {
@@ -47,6 +40,11 @@ Route::middleware(['auth', 'isSiswa'])->prefix('siswa')->name('siswa.')->group(f
     //     Route::post('/quiz/{quiz}/submit', [LearningController::class, 'submitQuiz'])->name('quiz.submit');
     //     Route::post('/reflection/{reflection}/submit', [LearningController::class, 'submitReflection'])->name('reflection.submit');
     // });
+
+    // CBT - Computer Based Test
+    Route::get('cbt', [CbtStudentController::class, 'index'])
+        ->middleware(['license.valid', 'plan.check:cbt'])
+        ->name('cbt.index');
 
     // TODO: Implement exam functionality in future phase
     // Route::prefix('exams')->name('exams.')->group(function () {

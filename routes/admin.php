@@ -10,7 +10,15 @@ use Modules\CMS\Http\Controllers\Admin\PageController;
 use Modules\CMS\Http\Controllers\Admin\BannerController;
 use Modules\CMS\Http\Controllers\Admin\GalleryController;
 use Modules\UserManagement\Http\Controllers\Admin\UserAccessController;
+use Modules\Academic\Http\Controllers\Admin\StudentController as AcademicStudentController;
+use Modules\Academic\Http\Controllers\Admin\TutorController as AcademicTutorController;
+use Modules\Enrollment\Http\Controllers\EnrollmentOverviewController;
+use Modules\Enrollment\Http\Controllers\TutorClassroomController;
+use Modules\LMS\Http\Controllers\Admin\AssignmentController as LmsAssignmentController;
+use Modules\LMS\Http\Controllers\Admin\MaterialController as LmsMaterialController;
 use Modules\LMS\Http\Controllers\LmsModuleController;
+use Modules\LMS\Http\Controllers\PortalController;
+use Modules\SystemUpdate\Http\Controllers\SystemUpdateController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,7 +29,7 @@ use Modules\LMS\Http\Controllers\LmsModuleController;
 |
 */
 
-Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role.admin'])->prefix('admin')->name('admin.')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -39,6 +47,26 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
         Route::get('backup', fn() => view()->file(base_path('resources/views/admin/settings/backup/index.blade.php')))->name('backup');
         Route::get('maintenance', fn() => view()->file(base_path('resources/views/admin/settings/maintenance/index.blade.php')))->name('maintenance');
         Route::get('system', fn() => view()->file(base_path('resources/views/admin/settings/system/index.blade.php')))->name('system');
+           Route::get('update-manager', [SystemUpdateController::class, 'index'])
+               ->middleware('can:manageSystemUpdate')
+               ->name('update_manager.index');
+
+           Route::get('update-manager/check', [SystemUpdateController::class, 'check'])
+               ->middleware('can:manageSystemUpdate')
+               ->name('update_manager.check');
+
+           Route::get('update-manager/changelog', [SystemUpdateController::class, 'changelog'])
+               ->middleware('can:manageSystemUpdate')
+               ->name('update_manager.changelog');
+
+           Route::post('update-manager/run', [SystemUpdateController::class, 'run'])
+               ->middleware('can:manageSystemUpdate')
+               ->name('update_manager.run');
+
+           // Audit viewer for system updates
+           Route::get('update-manager/audits', [\Modules\SystemUpdate\Http\Controllers\SystemUpdateAuditController::class, 'index'])
+               ->middleware('can:manageSystemUpdate')
+               ->name('update_manager.audits');
     });
 
     // ===== USER MANAGEMENT ADMIN ROUTES =====
@@ -59,14 +87,14 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
             Route::delete('/{user}', [UserAccessController::class, 'destroy'])->name('destroy');
         });
     });
-    Route::get('tutors', fn() => view()->file(base_path('resources/views/admin/users/tutors/index.blade.php')))->name('users.tutors.index');
-    Route::get('students', fn() => view()->file(base_path('resources/views/admin/users/students/index.blade.php')))->name('users.students.index');
+    Route::get('tutors', [AcademicTutorController::class, 'index'])->name('users.tutors.index');
+    Route::get('students', [AcademicStudentController::class, 'index'])->name('users.students.index');
 
-    // ===== CMS Placeholder Routes (Phase 1 placeholders) =====
-    Route::prefix('website')->name('website.')->group(function () {
+    // ===== CMS Routes (CANONICAL admin.cms.* - Phase 6 Normalisasi) =====
+    Route::prefix('cms')->name('cms.')->group(function () {
         Route::get('/', fn() => view('cms::admin.dashboard'))->name('index');
 
-        Route::prefix('articles')->name('articles.')->group(function () {
+        Route::prefix('posts')->name('posts.')->group(function () {
             Route::get('/', [PostController::class, 'index'])->name('index');
             Route::get('/create', [PostController::class, 'create'])->name('create');
             Route::post('/', [PostController::class, 'store'])->name('store');
@@ -82,10 +110,12 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
             Route::get('/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('edit');
             Route::put('/{announcement}', [AnnouncementController::class, 'update'])->name('update');
             Route::delete('/{announcement}', [AnnouncementController::class, 'destroy'])->name('destroy');
+            Route::post('/{announcement}/publish', [AnnouncementController::class, 'publish'])->name('publish');
         });
 
         Route::prefix('categories')->name('categories.')->group(function () {
             Route::get('/', [PostCategoryController::class, 'index'])->name('index');
+            Route::get('/create', [PostCategoryController::class, 'create'])->name('create');
             Route::post('/', [PostCategoryController::class, 'store'])->name('store');
             Route::get('/{category}/edit', [PostCategoryController::class, 'edit'])->name('edit');
             Route::put('/{category}', [PostCategoryController::class, 'update'])->name('update');
@@ -101,15 +131,6 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
             Route::delete('/{page}', [PageController::class, 'destroy'])->name('destroy');
         });
 
-        Route::prefix('gallery')->name('gallery.')->group(function () {
-            Route::get('/', [GalleryController::class, 'index'])->name('index');
-            Route::get('/create', [GalleryController::class, 'create'])->name('create');
-            Route::post('/', [GalleryController::class, 'store'])->name('store');
-            Route::get('/{gallery}/edit', [GalleryController::class, 'edit'])->name('edit');
-            Route::put('/{gallery}', [GalleryController::class, 'update'])->name('update');
-            Route::delete('/{gallery}', [GalleryController::class, 'destroy'])->name('destroy');
-        });
-
         Route::prefix('banners')->name('banners.')->group(function () {
             Route::get('/', [BannerController::class, 'index'])->name('index');
             Route::get('/create', [BannerController::class, 'create'])->name('create');
@@ -119,84 +140,66 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
             Route::delete('/{banner}', [BannerController::class, 'destroy'])->name('destroy');
         });
 
-        Route::redirect('settings', '/admin/settings/website')->name('settings');
+        // Backwards-compatible admin path for galleries (plural)
+        Route::get('/galleries', [GalleryController::class, 'index'])->name('galleries.index');
+
+        // Backwards-compatible singular gallery route (menu links use this name)
+        Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+
+        // Legacy website banners previously exposed under 'gallery' URI.
+        // Rename to avoid collision with Modules/CMS gallery resource.
+        Route::prefix('website-gallery')->name('website.gallery.')->group(function () {
+            Route::get('/', [BannerController::class, 'index'])->name('index');
+            Route::get('/create', [BannerController::class, 'create'])->name('create');
+            Route::post('/', [BannerController::class, 'store'])->name('store');
+            Route::get('/{item}/edit', [BannerController::class, 'edit'])->name('edit');
+            Route::put('/{item}', [BannerController::class, 'update'])->name('update');
+            Route::delete('/{item}', [BannerController::class, 'destroy'])->name('destroy');
+        });
     });
 
-    // Route::prefix('lms')->name('lms.')->group(function () {
-    //     Route::get('/', fn() => redirect()->route('admin.pembelajaran.modules.index'))->name('index');
-    //     Route::get('announcements', fn() => view('admin.cms.announcements.index'))->name('announcements.index');
-    // });
+    // Legacy admin.website.* routes were archived in ARCHIVE/legacy_cleanup/routes_admin_website_legacy.php
+    // and removed from active route registration in Phase 7 cleanup.
 
-    // ===== LMS / Pembelajaran Routes =====
-    // TODO: Implement in Phase 4
-    /*
-    Route::prefix('pembelajaran')->name('pembelajaran.')->group(function () {
-        Route::get('/', fn() => redirect()->route('admin.pembelajaran.modules.index'))->name('index');
+    Route::prefix('enrollment')->name('enrollment.')->group(function () {
+        Route::get('/', fn () => redirect()->route('admin.enrollment.students.index'))->name('index');
+        Route::get('students', [EnrollmentOverviewController::class, 'index'])->name('students.index');
+        Route::get('tutors', [TutorClassroomController::class, 'index'])->name('tutors.index');
+    });
+
+    Route::prefix('pembelajaran')->name('pembelajaran.')->middleware(['license.valid', 'plan.check:lms'])->group(function () {
+        Route::get('/', fn () => redirect()->route('admin.pembelajaran.modules.index'))->name('index');
+
+        // Learning module management
         Route::get('modules', [LmsModuleController::class, 'index'])->name('modules.index');
         Route::get('modules/create', [LmsModuleController::class, 'create'])->name('modules.create');
         Route::post('modules', [LmsModuleController::class, 'store'])->name('modules.store');
-        Route::get('modules/{id}/edit', [LmsModuleController::class, 'edit'])->name('modules.edit');
-        Route::put('modules/{id}', [LmsModuleController::class, 'update'])->name('modules.update');
-        Route::delete('modules/{id}', [LmsModuleController::class, 'destroy'])->name('modules.destroy');
-        // Materials CRUD
-        Route::get('materials', [Modules\LMS\Http\Controllers\Admin\MaterialController::class, 'index'])->name('materials.index');
-        Route::get('materials/create', [Modules\LMS\Http\Controllers\Admin\MaterialController::class, 'create'])->name('materials.create');
-        Route::post('materials', [Modules\LMS\Http\Controllers\Admin\MaterialController::class, 'store'])->name('materials.store');
-        Route::get('materials/{id}/edit', [Modules\LMS\Http\Controllers\Admin\MaterialController::class, 'edit'])->name('materials.edit');
-        Route::put('materials/{id}', [Modules\LMS\Http\Controllers\Admin\MaterialController::class, 'update'])->name('materials.update');
-        Route::delete('materials/{id}', [Modules\LMS\Http\Controllers\Admin\MaterialController::class, 'destroy'])->name('materials.destroy');
+        Route::get('modules/{module}/edit', [LmsModuleController::class, 'edit'])->name('modules.edit');
+        Route::put('modules/{module}', [LmsModuleController::class, 'update'])->name('modules.update');
+        Route::delete('modules/{module}', [LmsModuleController::class, 'destroy'])->name('modules.destroy');
 
-        // Assignments CRUD
-        Route::get('assignments', [Modules\LMS\Http\Controllers\Admin\AssignmentController::class, 'index'])->name('assignments.index');
-        Route::get('assignments/create', [Modules\LMS\Http\Controllers\Admin\AssignmentController::class, 'create'])->name('assignments.create');
-        Route::post('assignments', [Modules\LMS\Http\Controllers\Admin\AssignmentController::class, 'store'])->name('assignments.store');
-        Route::get('assignments/{id}/edit', [Modules\LMS\Http\Controllers\Admin\AssignmentController::class, 'edit'])->name('assignments.edit');
-        Route::put('assignments/{id}', [Modules\LMS\Http\Controllers\Admin\AssignmentController::class, 'update'])->name('assignments.update');
-        Route::delete('assignments/{id}', [Modules\LMS\Http\Controllers\Admin\AssignmentController::class, 'destroy'])->name('assignments.destroy');
-        Route::get('assignments/{id}/submissions', [Modules\LMS\Http\Controllers\Admin\AssignmentController::class, 'submissions'])->name('assignments.submissions');
-        Route::post('assignments/submissions/{submission}/grade', [Modules\LMS\Http\Controllers\Admin\AssignmentController::class, 'grade'])->name('assignments.submissions.grade');
-        Route::get('quizzes', fn() => view('lms::portal.section', [
-            'layout' => 'layouts.admin',
-            'title' => 'Quiz',
-            'headline' => 'Quiz LMS',
-            'message' => 'Quiz aktif, timer, dan hasil ujian akan dipantau di sini.',
-        ]))->name('quizzes.index');
-        Route::get('progress', fn() => view('lms::portal.section', [
-            'layout' => 'layouts.admin',
-            'title' => 'Progress',
-            'headline' => 'Progress LMS',
-            'message' => 'Pantau progres belajar per siswa per modul di sini.',
-        ]))->name('progress.index');
-        Route::get('grades', fn() => view('lms::portal.section', [
-            'layout' => 'layouts.admin',
-            'title' => 'Nilai',
-            'headline' => 'Nilai LMS',
-            'message' => 'Nilai akhir berasal dari tugas, quiz, dan penyelesaian modul.',
-        ]))->name('grades.index');
-        Route::get('certificates', fn() => view('lms::portal.section', [
-            'layout' => 'layouts.admin',
-            'title' => 'Sertifikat',
-            'headline' => 'Sertifikat LMS',
-            'message' => 'Sertifikat otomatis tersedia setelah syarat kelulusan terpenuhi.',
-        ]))->name('certificates.index');
-    });
-    */
+        // Material management
+        Route::get('materials', [LmsMaterialController::class, 'index'])->name('materials.index');
+        Route::get('materials/create', [LmsMaterialController::class, 'create'])->name('materials.create');
+        Route::post('materials', [LmsMaterialController::class, 'store'])->name('materials.store');
+        Route::get('materials/{material}/edit', [LmsMaterialController::class, 'edit'])->name('materials.edit');
+        Route::put('materials/{material}', [LmsMaterialController::class, 'update'])->name('materials.update');
+        Route::delete('materials/{material}', [LmsMaterialController::class, 'destroy'])->name('materials.destroy');
 
-    // Route::prefix('lms')->name('lms.')->group(function () {
-    //     Route::get('/', fn() => redirect()->route('admin.pembelajaran.index'))->name('index');
-    //     Route::redirect('modules', '/admin/pembelajaran/modules');
-    //     Route::redirect('materials', '/admin/pembelajaran/materials');
-    //     Route::redirect('assignments', '/admin/pembelajaran/assignments');
-    //     Route::redirect('quizzes', '/admin/pembelajaran/quizzes');
-    //     Route::redirect('progress', '/admin/pembelajaran/progress');
-    //     Route::redirect('grades', '/admin/pembelajaran/grades');
-    //     Route::redirect('certificates', '/admin/pembelajaran/certificates');
-    // });
+        // Assignment management
+        Route::get('assignments', [LmsAssignmentController::class, 'index'])->name('assignments.index');
+        Route::get('assignments/create', [LmsAssignmentController::class, 'create'])->name('assignments.create');
+        Route::post('assignments', [LmsAssignmentController::class, 'store'])->name('assignments.store');
+        Route::get('assignments/{assignment}/edit', [LmsAssignmentController::class, 'edit'])->name('assignments.edit');
+        Route::put('assignments/{assignment}', [LmsAssignmentController::class, 'update'])->name('assignments.update');
+        Route::delete('assignments/{assignment}', [LmsAssignmentController::class, 'destroy'])->name('assignments.destroy');
+        Route::get('assignments/{assignment}/submissions', [LmsAssignmentController::class, 'submissions'])->name('assignments.submissions');
+        Route::post('assignments/submission/{submission}/grade', [LmsAssignmentController::class, 'grade'])->name('assignments.grade');
 
-    // ===== CBT Placeholder Routes =====
-    Route::prefix('cbt')->name('cbt.')->group(function () {
-        Route::get('exams', fn() => view('admin.cbt.exams.index'))->name('exams.index');
-        Route::get('question-banks', fn() => view('admin.cbt.question-banks.index'))->name('question-banks.index');
+        Route::get('quizzes', [PortalController::class, 'quizzes'])->name('quizzes.index');
+        Route::get('progress', [PortalController::class, 'progress'])->name('progress.index');
+        Route::get('grades', [PortalController::class, 'grades'])->name('grades.index');
+        Route::get('certificates', [PortalController::class, 'certificates'])->name('certificates.index');
     });
 
 });

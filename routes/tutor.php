@@ -14,27 +14,21 @@ use Modules\LMS\Http\Controllers\Tutor\AssignmentController as TutorAssignmentCo
 |
 */
 
-Route::middleware(['auth', 'isTutor'])->prefix('tutor')->name('tutor.')->group(function () {
+Route::middleware(['auth', 'role.tutor'])->prefix('tutor')->name('tutor.')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // LMS routes - TODO: Implement in Phase 4
-    /*
-    Route::prefix('lms')->name('lms.')->group(function () {
-        Route::get('/', [DashboardController::class, 'index'])->name('index');
-        Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::prefix('lms')->name('lms.')->middleware(['license.valid', 'plan.check:lms'])->group(function () {
+        Route::get('/', fn () => redirect()->route('tutor.lms.modules'))->name('index');
         Route::get('modules', [TutorLmsController::class, 'modules'])->name('modules');
         Route::get('materials', [TutorLmsController::class, 'materials'])->name('materials');
-        Route::get('assignments', [TutorAssignmentController::class, 'index'])->name('assignments');
-        Route::get('assignments/{id}/submissions', [TutorAssignmentController::class, 'submissions'])->name('assignments.submissions');
-        Route::post('assignments/submissions/{submission}/grade', [TutorAssignmentController::class, 'grade'])->name('assignments.submissions.grade');
+        Route::get('assignments', [TutorLmsController::class, 'assignments'])->name('assignments');
         Route::get('quizzes', [TutorLmsController::class, 'quizzes'])->name('quizzes');
         Route::get('progress', [TutorLmsController::class, 'progress'])->name('progress');
         Route::get('grades', [TutorLmsController::class, 'grades'])->name('grades');
         Route::get('certificates', [TutorLmsController::class, 'certificates'])->name('certificates');
     });
-    */
 
     // TODO: Implement classroom management in future phase
     // Route::resource('classrooms', ClassroomController::class);

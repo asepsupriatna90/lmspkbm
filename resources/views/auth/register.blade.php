@@ -1,142 +1,93 @@
-@extends('layouts.guest')
+@extends('layouts.auth')
 
 @section('title', 'Daftar')
 
 @section('content')
-<div class="glass-effect rounded-2xl shadow-2xl p-8 space-y-8">
-    <!-- Header -->
-    <div class="text-center space-y-3">
-        <div class="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-green-500 to-green-700 rounded-full">
-            <i class="fas fa-user-plus text-white text-lg"></i>
+<div class="card rounded-4 shadow-lg p-4">
+    <div class="text-center mb-3">
+        <div class="mx-auto mb-3 d-flex h-64px w-64px align-items-center justify-content-center rounded-circle bg-emerald-600 text-white shadow-lg" style="width:64px;height:64px;">
+            <i class="fas fa-user-plus fs-4"></i>
         </div>
-        <h1 class="text-3xl font-bold text-slate-900">Daftar Akun</h1>
-        <p class="text-slate-600 text-sm">Bergabunglah dengan PKBM THI - Portal Edukasi Digital</p>
+        <h1 class="h4 fw-semibold">Daftar Akun</h1>
+        <p class="small text-muted">Bergabung dengan PKBM Smart Learning Platform</p>
     </div>
 
-    <!-- Error Message -->
     @if ($errors->any())
-        <div class="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-            <i class="fas fa-exclamation-circle text-red-600 mt-0.5"></i>
-            <div>
-                <p class="font-semibold text-red-800">Pendaftaran Gagal</p>
-                <ul class="text-red-700 text-sm space-y-1 mt-1">
-                    @foreach ($errors->all() as $error)
-                        <li>• {{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+        <div class="mt-8 rounded-3xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div class="font-semibold">Pendaftaran Gagal</div>
+            <ul class="mt-2 list-disc space-y-1 pl-5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
-    <!-- Form -->
-    <form method="POST" action="{{ route('register') }}" class="space-y-4">
+    <form method="POST" action="{{ route('register') }}" class="mt-3">
         @csrf
-        
-        <!-- Nama -->
-        <div class="space-y-2">
-            <label for="name" class="block text-sm font-semibold text-slate-700">Nama Lengkap</label>
-            <div class="relative">
-                <i class="fas fa-user absolute left-4 top-3.5 text-slate-400"></i>
-                <input 
-                    id="name" 
-                    type="text" 
-                    name="name" 
-                    value="{{ old('name') }}" 
-                    required 
-                    autofocus 
-                    placeholder="Nama lengkap Anda"
-                    class="input-focus w-full pl-11 pr-4 py-3 border border-slate-200 rounded-lg bg-slate-50 text-slate-900 placeholder-slate-400 outline-none transition"
-                >
+
+        <div class="mb-3">
+            <label for="name" class="form-label">Nama Lengkap</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus placeholder="Nama lengkap Anda" class="form-control form-control-lg rounded-pill">
             </div>
             @error('name')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+                <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
         </div>
 
-        <!-- Email -->
-        <div class="space-y-2">
-            <label for="email" class="block text-sm font-semibold text-slate-700">Email</label>
-            <div class="relative">
-                <i class="fas fa-envelope absolute left-4 top-3.5 text-slate-400"></i>
-                <input 
-                    id="email" 
-                    type="email" 
-                    name="email" 
-                    value="{{ old('email') }}" 
-                    required 
-                    placeholder="nama@email.com"
-                    class="input-focus w-full pl-11 pr-4 py-3 border border-slate-200 rounded-lg bg-slate-50 text-slate-900 placeholder-slate-400 outline-none transition"
-                >
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required placeholder="nama@email.com" class="form-control form-control-lg rounded-pill">
             </div>
             @error('email')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+                <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
         </div>
 
-        <!-- Password -->
-        <div class="space-y-2">
-            <label for="password" class="block text-sm font-semibold text-slate-700">Password</label>
-            <div class="relative">
-                <i class="fas fa-lock absolute left-4 top-3.5 text-slate-400"></i>
-                <input 
-                    id="password" 
-                    type="password" 
-                    name="password" 
-                    required 
-                    placeholder="Minimal 8 karakter"
-                    class="input-focus w-full pl-11 pr-4 py-3 border border-slate-200 rounded-lg bg-slate-50 text-slate-900 placeholder-slate-400 outline-none transition"
-                >
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                <input id="password" type="password" name="password" required placeholder="Minimal 8 karakter" class="form-control form-control-lg rounded-pill">
             </div>
             @error('password')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+                <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
         </div>
 
-        <!-- Konfirmasi Password -->
-        <div class="space-y-2">
-            <label for="password_confirmation" class="block text-sm font-semibold text-slate-700">Konfirmasi Password</label>
-            <div class="relative">
-                <i class="fas fa-lock-open absolute left-4 top-3.5 text-slate-400"></i>
-                <input 
-                    id="password_confirmation" 
-                    type="password" 
-                    name="password_confirmation" 
-                    required 
-                    placeholder="Ulangi password Anda"
-                    class="input-focus w-full pl-11 pr-4 py-3 border border-slate-200 rounded-lg bg-slate-50 text-slate-900 placeholder-slate-400 outline-none transition"
-                >
+        <div class="mb-3">
+            <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-lock-open"></i></span>
+                <input id="password_confirmation" type="password" name="password_confirmation" required placeholder="Ulangi password Anda" class="form-control form-control-lg rounded-pill">
             </div>
             @error('password_confirmation')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+                <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
         </div>
 
-        <!-- Info -->
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2 text-xs text-blue-700">
-            <i class="fas fa-info-circle mt-0.5 flex-shrink-0"></i>
-            <span>Akun Anda akan didaftarkan sebagai siswa dengan status aktif.</span>
-        </div>
+        <div class="alert alert-success small mb-3">Akun Anda akan didaftarkan sebagai siswa dengan status aktif.</div>
 
-        <!-- Submit -->
-        <button type="submit" class="btn-primary">
-            <i class="fas fa-user-check mr-2"></i> Buat Akun
+        <button type="submit" class="btn btn-success w-100 btn-lg">
+            <i class="fas fa-user-check me-2"></i> Buat Akun
         </button>
     </form>
 
-    <!-- Divider -->
-    <div class="flex items-center gap-3">
-        <div class="flex-1 h-px bg-slate-200"></div>
-        <span class="text-xs text-slate-500">atau</span>
-        <div class="flex-1 h-px bg-slate-200"></div>
+    <div class="mt-8 flex items-center gap-3 text-xs text-slate-400">
+        <span class="h-px flex-1 bg-slate-200"></span>
+        atau
+        <span class="h-px flex-1 bg-slate-200"></span>
     </div>
 
-    <!-- Links -->
-    <div class="space-y-3 text-center">
-        <p class="text-slate-600 text-sm">
-            Sudah punya akun? 
-            <a href="{{ route('login') }}" class="link-primary">Masuk di sini</a>
+    <div class="mt-6 space-y-3 text-center text-sm text-slate-600">
+        <p>
+            Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-emerald-600 hover:text-emerald-700">Masuk di sini</a>
         </p>
-        <a href="{{ route('website.home') }}" class="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 text-sm transition">
+        <a href="{{ route('website.home') }}" class="inline-flex items-center justify-center gap-2 text-emerald-600 transition hover:text-emerald-800">
             <i class="fas fa-arrow-left"></i> Kembali ke beranda
         </a>
     </div>
