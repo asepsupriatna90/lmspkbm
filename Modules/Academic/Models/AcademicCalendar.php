@@ -4,9 +4,12 @@ namespace Modules\Academic\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AcademicCalendar extends Model
 {
+    use SoftDeletes;
+    // TODO: Calendar events may need archival/retention rules; consider scheduled purge instead of hard delete.
     protected $table = 'academic_calendars';
 
     protected $fillable = [

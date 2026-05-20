@@ -5,9 +5,12 @@ namespace Modules\Academic\Models;
 use App\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Schedule extends Model
 {
+    use SoftDeletes;
+    // TODO: Schedules are time-based; archiving policy may be preferred over soft-deletes for old schedules.
     protected $table = 'schedules';
 
     protected $fillable = [

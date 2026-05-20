@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 @section('title', 'Jadwal')
 @section('content')
-<div class="card">
-    <div class="card-header"><h3 class="card-title">Jadwal</h3><div class="card-tools"><span class="badge badge-warning">Sedang Dikembangkan</span></div></div>
+<x-card header="Jadwal">
+    <x-slot name="tools"><x-badge type="warning">Sedang Dikembangkan</x-badge></x-slot>
     <div class="card-body"><p class="text-muted"><i class="fas fa-info-circle"></i> Fitur ini akan tersedia pada Phase 2.</p></div>
-</div>
+</x-card>
 @endsection

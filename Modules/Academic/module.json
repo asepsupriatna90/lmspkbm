@@ -1,7 +1,7 @@
 {
     "name": "Academic",
     "alias": "academic",
-    "description": "Academic module for PKBM LMS + CBT",
+    "description": "Academic module for PKBM Smart Learning Platform",
     "priority": 0,
     "providers": [
         "Modules\\Academic\\Providers\\AcademicServiceProvider"

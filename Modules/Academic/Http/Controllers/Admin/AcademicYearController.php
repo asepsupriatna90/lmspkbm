@@ -17,20 +17,7 @@ class AcademicYearController extends Controller
         $this->service = $service;
     }
 
-    /**
-     * Show form for creating new academic year
-     */
-    public function create()
-    {
-        return view('academic::admin.tahun-ajaran.create', [
-            'title' => 'Buat Tahun Ajaran Baru',
-        ]);
-    }
-
-    /**
-     * Display a listing of academic years
-     */
-    public function index(Request $request)
+    private function buildPageContext(Request $request): array
     {
         $filters = [
             'search' => $request->get('q'),
@@ -38,35 +25,40 @@ class AcademicYearController extends Controller
             'year' => $request->get('year'),
         ];
 
-        $tahunAjarans = $this->service->getAllWithFilters($filters);
-        $activeYear = $this->service->getActiveAcademicYear();
-
-        return view('academic::admin.tahun-ajaran.index', [
+        return [
             'title' => 'Tahun Ajaran',
-            'tahunAjarans' => $tahunAjarans,
-            'activeYear' => $activeYear,
+            'tahunAjarans' => $this->service->getAllWithFilters($filters),
+            'activeYear' => $this->service->getActiveAcademicYear(),
             'filters' => $filters,
-        ]);
+        ];
+    }
+
+    /**
+     * Show form for creating new academic year
+     */
+    public function create(Request $request)
+    {
+        return view('academic::admin.tahun-ajaran.page', array_merge(
+            $this->buildPageContext($request),
+            ['openModal' => 'create']
+        ));
+    }
+
+    /**
+     * Display a listing of academic years
+     */
+    public function index(Request $request)
+    {
+        return view('academic::admin.tahun-ajaran.page', $this->buildPageContext($request));
     }
 
     /**
      * Store a newly created academic year
      */
-    public function store(Request $request)
+    public function store(AcademicYearRequest $request)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|max:191|regex:/^\d{4}\/\d{4}$/',
-            'tanggal_mulai' => 'nullable|date',
-            'tanggal_selesai' => 'nullable|date|after:tanggal_mulai',
-            'description' => 'nullable|string|max:1000',
-            'auto_create_semesters' => 'nullable|boolean',
-        ], [
-            'nama.regex' => 'Format tahun ajaran harus: YYYY/YYYY (contoh: 2025/2026)',
-            'tanggal_selesai.after' => 'Tanggal selesai harus setelah tanggal mulai',
-        ]);
-
         try {
-            $this->service->create($validated);
+            $this->service->create($request->validated());
             return redirect()
                 ->route('admin.academic.tahun-ajaran.index')
                 ->with('success', 'Tahun ajaran berhasil ditambahkan.');
@@ -81,7 +73,7 @@ class AcademicYearController extends Controller
     /**
      * Display the specified academic year
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $tahunAjaran = $this->service->getWithDetails($id);
         
@@ -91,19 +83,19 @@ class AcademicYearController extends Controller
                 ->with('error', 'Tahun ajaran tidak ditemukan.');
         }
 
-        $statistics = $this->service->getStatistics($id);
-
-        return view('academic::admin.tahun-ajaran.show', [
-            'title' => 'Detail Tahun Ajaran',
-            'tahunAjaran' => $tahunAjaran,
-            'statistics' => $statistics,
-        ]);
+        return view('academic::admin.tahun-ajaran.page', array_merge(
+            $this->buildPageContext($request),
+            [
+                'showAcademicYear' => $tahunAjaran,
+                'showStatistics' => $this->service->getStatistics($id),
+            ]
+        ));
     }
 
     /**
      * Show form for editing academic year
      */
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
         $tahunAjaran = $this->service->getWithDetails($id);
         
@@ -113,30 +105,22 @@ class AcademicYearController extends Controller
                 ->with('error', 'Tahun ajaran tidak ditemukan.');
         }
 
-        return view('academic::admin.tahun-ajaran.edit', [
-            'title' => 'Edit Tahun Ajaran',
-            'tahunAjaran' => $tahunAjaran,
-        ]);
+        return view('academic::admin.tahun-ajaran.page', array_merge(
+            $this->buildPageContext($request),
+            [
+                'openModal' => 'edit',
+                'selectedAcademicYear' => $tahunAjaran,
+            ]
+        ));
     }
 
     /**
      * Update the specified academic year
      */
-    public function update(Request $request, $id)
+    public function update(AcademicYearRequest $request, $id)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|max:191|regex:/^\d{4}\/\d{4}$/',
-            'tanggal_mulai' => 'nullable|date',
-            'tanggal_selesai' => 'nullable|date|after:tanggal_mulai',
-            'description' => 'nullable|string|max:1000',
-            'status' => 'nullable|in:draft,active,completed,archived',
-        ], [
-            'nama.regex' => 'Format tahun ajaran harus: YYYY/YYYY (contoh: 2025/2026)',
-            'tanggal_selesai.after' => 'Tanggal selesai harus setelah tanggal mulai',
-        ]);
-
         try {
-            $this->service->update($id, $validated);
+            $this->service->update($id, $request->validated());
             return redirect()
                 ->route('admin.academic.tahun-ajaran.index')
                 ->with('success', 'Tahun ajaran berhasil diperbarui.');

@@ -2,12 +2,16 @@
 
 namespace Modules\Academic\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Subject extends Model
 {
+    use HasFactory, SoftDeletes;
+
     protected $table = 'subjects';
 
     protected $fillable = [
@@ -21,6 +25,7 @@ class Subject extends Model
         'metadata',
     ];
 
+    // TODO: Subjects may be referenced by many pivot tables; ensure pivot records handle soft-deleted subjects.
     protected $casts = [
         'is_active' => 'boolean',
         'metadata' => 'array',
@@ -34,5 +39,10 @@ class Subject extends Model
     public function classrooms(): BelongsToMany
     {
         return $this->belongsToMany(Kelas::class, 'classroom_subjects', 'subject_id', 'classroom_id');
+    }
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\SubjectFactory::new();
     }
 }

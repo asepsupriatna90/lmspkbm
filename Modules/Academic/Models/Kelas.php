@@ -7,18 +7,28 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Academic\Models\Paket;
 use Modules\Academic\Models\Semester;
 
 class Kelas extends Model
 {
-    protected $table = 'kelas';
+    use SoftDeletes;
+
+    protected $table = 'classrooms';
 
     protected $fillable = [
-        'nama',
         'paket_id',
         'semester_id',
         'tutor_id',
+        'name',
+        'slug',
+        'description',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     public function paket(): BelongsTo
@@ -33,7 +43,14 @@ class Kelas extends Model
 
     public function tutor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'tutor_id');
+        return $this->belongsTo(Tutor::class, 'tutor_id');
+    }
+
+    public function students(): BelongsToMany
+    {
+        return $this->belongsToMany(Student::class, 'student_classrooms')
+                    ->withPivot('status', 'enrolled_at')
+                    ->withTimestamps();
     }
 
     public function subjects(): BelongsToMany

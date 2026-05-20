@@ -5,6 +5,9 @@ use Modules\Academic\Http\Controllers\Admin\AcademicYearController;
 use Modules\Academic\Http\Controllers\Admin\SemesterController;
 use Modules\Academic\Http\Controllers\Admin\PaketController;
 use Modules\Academic\Http\Controllers\Admin\KelasController;
+use Modules\Academic\Http\Controllers\Admin\StudentController;
+use Modules\Academic\Http\Controllers\Admin\TutorController;
+use Modules\Academic\Http\Controllers\Admin\SupervisorController;
 
 Route::prefix('admin/academic')->middleware(['web', 'auth', 'role.admin'])->group(function () {
     Route::get('/', fn () => redirect()->route('admin.academic.tahun-ajaran.index'))->name('admin.academic.index');
@@ -41,8 +44,40 @@ Route::prefix('admin/academic')->middleware(['web', 'auth', 'role.admin'])->grou
     Route::get('kelas/{kelas}', [KelasController::class, 'show'])->name('admin.academic.kelas.show');
     Route::get('kelas/{kelas}/edit', [KelasController::class, 'edit'])->name('admin.academic.kelas.edit');
     Route::put('kelas/{kelas}', [KelasController::class, 'update'])->name('admin.academic.kelas.update');
-    Route::delete('kelas/{kelas}', [KelasController::class, 'destroy'])->name('admin.academic.kelas.destroy');
-    Route::get('mata-pelajaran', fn () => view('admin.academic.mapel.index'))->name('admin.academic.mapel.index');
-    Route::get('jadwal', fn () => view('admin.academic.schedules.index'))->name('admin.academic.jadwal.index');
-    Route::get('kalender-akademik', fn () => view('admin.academic.kalender.index'))->name('admin.academic.kalender.index');
+    Route::get('kelas/{kelas}/assign-students', [KelasController::class, 'assignStudents'])->name('admin.academic.kelas.assign-students');
+    Route::post('kelas/{kelas}/assign-students', [KelasController::class, 'updateStudents'])->name('admin.academic.kelas.update-students');
+    Route::get('mata-pelajaran', fn () => redirect()->route('admin.subjects.index'))->name('admin.academic.mapel.index');
+    Route::get('jadwal', fn () => redirect()->route('admin.schedules.index'))->name('admin.academic.jadwal.index');
+    Route::get('kalender-akademik', fn () => redirect()->route('admin.academic-calendars.index'))->name('admin.academic.kalender.index');
+
+    // User Management Routes
+    Route::resource('students', StudentController::class)->names([
+        'index' => 'admin.academic.students.index',
+        'create' => 'admin.academic.students.create',
+        'store' => 'admin.academic.students.store',
+        'show' => 'admin.academic.students.show',
+        'edit' => 'admin.academic.students.edit',
+        'update' => 'admin.academic.students.update',
+        'destroy' => 'admin.academic.students.destroy',
+    ]);
+
+    Route::resource('tutors', TutorController::class)->names([
+        'index' => 'admin.academic.tutors.index',
+        'create' => 'admin.academic.tutors.create',
+        'store' => 'admin.academic.tutors.store',
+        'show' => 'admin.academic.tutors.show',
+        'edit' => 'admin.academic.tutors.edit',
+        'update' => 'admin.academic.tutors.update',
+        'destroy' => 'admin.academic.tutors.destroy',
+    ]);
+
+    Route::resource('supervisors', SupervisorController::class)->names([
+        'index' => 'admin.academic.supervisors.index',
+        'create' => 'admin.academic.supervisors.create',
+        'store' => 'admin.academic.supervisors.store',
+        'show' => 'admin.academic.supervisors.show',
+        'edit' => 'admin.academic.supervisors.edit',
+        'update' => 'admin.academic.supervisors.update',
+        'destroy' => 'admin.academic.supervisors.destroy',
+    ]);
 });

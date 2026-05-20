@@ -5,12 +5,50 @@ namespace Modules\Academic\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Http\Request;
+use Modules\Academic\Http\Requests\SemesterRequest;
 use Modules\Academic\Models\Semester;
 use Modules\Academic\Models\TahunAjaran;
-use Modules\Academic\Http\Requests\SemesterRequest;
+use Modules\Academic\Services\AcademicYearService;
 
 class SemesterController extends Controller
 {
+    protected AcademicYearService $academicYearService;
+
+    public function __construct(AcademicYearService $academicYearService)
+    {
+        $this->academicYearService = $academicYearService;
+    }
+
+    private function buildPageContext(Request $request): array
+    {
+        $filters = [
+            'tahun_ajaran' => $request->get('tahun_ajaran'),
+            'status' => $request->get('status'),
+            'search' => $request->get('q'),
+        ];
+
+        $query = Semester::with('tahunAjaran')->latest();
+
+        if ($filters['tahun_ajaran']) {
+            $query->where('tahun_ajaran_id', $filters['tahun_ajaran']);
+        }
+
+        if ($filters['status']) {
+            $query->where('status', $filters['status']);
+        }
+
+        if ($filters['search']) {
+            $query->where('nama', 'like', '%' . $filters['search'] . '%');
+        }
+
+        return [
+            'title' => 'Semester',
+            'semesters' => $query->paginate(15),
+            'tahunAjarans' => TahunAjaran::orderBy('nama', 'desc')->get(),
+            'filters' => $filters,
+        ];
+    }
+
     /**
      * Display a listing of semesters
      */
@@ -38,9 +76,9 @@ class SemesterController extends Controller
         }
 
         $semesters = $query->paginate(15);
-        $tahunAjarans = TahunAjaran::orderBy('tahun', 'desc')->get();
+        $tahunAjarans = TahunAjaran::orderBy('nama', 'desc')->get();
 
-        return view('academic::admin.semesters.index', [
+        return view('academic::admin.semesters.page', [
             'title' => 'Semester',
             'semesters' => $semesters,
             'tahunAjarans' => $tahunAjarans,
@@ -53,12 +91,11 @@ class SemesterController extends Controller
      */
     public function create()
     {
-        $tahunAjarans = TahunAjaran::orderBy('tahun', 'desc')->get();
-
-        return view('academic::admin.semesters.create', [
-            'title' => 'Buat Semester Baru',
-            'tahunAjarans' => $tahunAjarans,
-        ]);
+        // Redirect to index page with create modal open (SPMA)
+        return view('academic::admin.semesters.page', array_merge(
+            $this->buildPageContext(request()),
+            ['openModal' => 'create']
+        ));
     }
 
     /**
@@ -67,7 +104,7 @@ class SemesterController extends Controller
     public function store(SemesterRequest $request)
     {
         try {
-            Semester::create($request->validated());
+            Semester::create($this->applyAutomaticSemesterPeriod($request->validated()));
 
             return redirect()->route('admin.academic.semester.index')
                 ->with('success', 'Semester berhasil dibuat.');
@@ -84,10 +121,10 @@ class SemesterController extends Controller
     {
         $semester->load('tahunAjaran');
 
-        return view('academic::admin.semesters.show', [
-            'title' => 'Detail Semester',
-            'semester' => $semester,
-        ]);
+        return view('academic::admin.semesters.page', array_merge(
+            $this->buildPageContext(request()),
+            ['showSemester' => $semester]
+        ));
     }
 
     /**
@@ -95,13 +132,15 @@ class SemesterController extends Controller
      */
     public function edit(Semester $semester)
     {
-        $tahunAjarans = TahunAjaran::orderBy('tahun', 'desc')->get();
+        $semester->load('tahunAjaran');
 
-        return view('academic::admin.semesters.edit', [
-            'title' => 'Edit Semester',
-            'semester' => $semester,
-            'tahunAjarans' => $tahunAjarans,
-        ]);
+        return view('academic::admin.semesters.page', array_merge(
+            $this->buildPageContext(request()),
+            [
+                'openModal' => 'edit',
+                'selectedSemester' => $semester,
+            ]
+        ));
     }
 
     /**
@@ -110,7 +149,7 @@ class SemesterController extends Controller
     public function update(SemesterRequest $request, Semester $semester)
     {
         try {
-            $semester->update($request->validated());
+            $semester->update($this->applyAutomaticSemesterPeriod($request->validated(), $semester));
 
             return redirect()->route('admin.academic.semester.index')
                 ->with('success', 'Semester berhasil diperbarui.');
@@ -169,5 +208,10 @@ class SemesterController extends Controller
             return back()
                 ->with('error', 'Gagal mengarsipkan semester: ' . $e->getMessage());
         }
+    }
+
+    protected function applyAutomaticSemesterPeriod(array $data, ?Semester $semester = null): array
+    {
+        return $this->academicYearService->applyAutomaticSemesterPeriod($data, $semester);
     }
 }

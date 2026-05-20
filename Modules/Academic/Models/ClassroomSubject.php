@@ -5,9 +5,12 @@ namespace Modules\Academic\Models;
 use App\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ClassroomSubject extends Model
 {
+    use SoftDeletes;
+    // TODO: Pivot compatibility required - ensure belongsToMany usages filter via pivot table, not soft-delete this model unexpectedly.
     protected $table = 'classroom_subjects';
 
     protected $fillable = [

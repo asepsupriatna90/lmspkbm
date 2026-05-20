@@ -87,6 +87,15 @@ class TahunAjaran extends Model
         };
     }
 
+    public function getAcademicPeriodAttribute(): string
+    {
+        if ($this->tanggal_mulai && $this->tanggal_selesai) {
+            return $this->tanggal_mulai->locale('id')->translatedFormat('d F Y') . ' - ' . $this->tanggal_selesai->locale('id')->translatedFormat('d F Y');
+        }
+
+        return $this->nama;
+    }
+
     // Methods
     public function canBeDeleted(): bool
     {

@@ -33,8 +33,8 @@ class SemesterRequest extends FormRequest
                 'unique:semesters,nama,' . $semesterId . ',id,tahun_ajaran_id,' . $this->tahun_ajaran_id,
             ],
             'tahun_ajaran_id' => 'required|exists:tahun_ajarans,id',
-            'tanggal_mulai' => 'required|date|before:tanggal_selesai',
-            'tanggal_selesai' => 'required|date|after:tanggal_mulai',
+            'tanggal_mulai' => 'nullable|date',
+            'tanggal_selesai' => 'nullable|date',
             'status' => 'sometimes|in:draft,active,completed,archived',
             'order' => 'sometimes|integer|min:1',
             'description' => 'nullable|string|max:1000',
@@ -67,8 +67,6 @@ class SemesterRequest extends FormRequest
     {
         return [
             'nama.unique' => 'Nama semester sudah ada dalam tahun ajaran yang dipilih.',
-            'tanggal_mulai.before' => 'Tanggal mulai harus sebelum tanggal selesai.',
-            'tanggal_selesai.after' => 'Tanggal selesai harus setelah tanggal mulai.',
         ];
     }
 }

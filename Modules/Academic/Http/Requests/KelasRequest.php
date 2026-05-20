@@ -30,7 +30,7 @@ class KelasRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                'unique:kelas,nama,' . $kelasId,
+                'unique:classrooms,nama,' . $kelasId,
             ],
             'paket_id' => 'required|exists:pakets,id',
             'semester_id' => 'required|exists:semesters,id',

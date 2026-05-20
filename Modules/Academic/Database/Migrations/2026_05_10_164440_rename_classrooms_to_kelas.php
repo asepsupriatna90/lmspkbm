@@ -13,7 +13,7 @@ class RenameClassroomsToKelas extends Migration
      */
     public function up()
     {
-        Schema::rename('classrooms', 'kelas');
+        // No-op: canonical table name is classrooms.
     }
 
     /**
@@ -23,6 +23,6 @@ class RenameClassroomsToKelas extends Migration
      */
     public function down()
     {
-        Schema::rename('kelas', 'classrooms');
+        // No-op.
     }
 }

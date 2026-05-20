@@ -2,10 +2,14 @@
 
 namespace Modules\Academic\Services;
 
-use Exception;
+use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Cache\TaggableStore;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Modules\Academic\Models\Semester;
 use Modules\Academic\Models\TahunAjaran;
 
 class AcademicYearService
@@ -45,12 +49,14 @@ class AcademicYearService
 
     public function create(array $data): TahunAjaran
     {
+        $data = $this->normalizeAcademicYearData($data);
+
         if (!$this->isNameUnique($data['nama'])) {
-            throw new Exception('Nama tahun ajaran sudah digunakan.');
+            throw ValidationException::withMessages(['nama' => ['Nama tahun ajaran sudah digunakan.']]);
         }
 
         if (!$this->validateYearFormat($data['nama'])) {
-            throw new Exception('Format tahun ajaran harus: YYYY/YYYY (contoh: 2025/2026)');
+            throw ValidationException::withMessages(['nama' => ['Format tahun ajaran harus: YYYY/YYYY dan berurutan (contoh: 2025/2026)']]);
         }
 
         if (!isset($data['status'])) {
@@ -59,9 +65,7 @@ class AcademicYearService
 
         $tahunAjaran = $this->model->create($data);
 
-        if (isset($data['auto_create_semesters']) && $data['auto_create_semesters']) {
-            $this->autoCreateSemesters($tahunAjaran);
-        }
+        $this->syncAutomaticSemesters($tahunAjaran);
 
         $this->clearCache();
 
@@ -72,16 +76,20 @@ class AcademicYearService
 
     public function update(int $id, array $data): TahunAjaran
     {
+        $data = $this->normalizeAcademicYearData($data);
+
         if (isset($data['nama']) && !$this->isNameUnique($data['nama'], $id)) {
-            throw new Exception('Nama tahun ajaran sudah digunakan.');
+            throw ValidationException::withMessages(['nama' => ['Nama tahun ajaran sudah digunakan.']]);
         }
 
         if (isset($data['nama']) && !$this->validateYearFormat($data['nama'])) {
-            throw new Exception('Format tahun ajaran harus: YYYY/YYYY (contoh: 2025/2026)');
+            throw ValidationException::withMessages(['nama' => ['Format tahun ajaran harus: YYYY/YYYY dan berurutan (contoh: 2025/2026)']]);
         }
 
         $tahunAjaran = $this->model->findOrFail($id);
         $tahunAjaran->update($data);
+
+        $this->syncAutomaticSemesters($tahunAjaran->fresh());
 
         $this->clearCache();
 
@@ -137,7 +145,7 @@ class AcademicYearService
         }
 
         if (!$tahunAjaran->canBeDeleted()) {
-            throw new Exception('Tahun ajaran tidak dapat dihapus karena masih memiliki data terkait (kelas, semester, dll).');
+            throw ValidationException::withMessages(['id' => ['Tahun ajaran tidak dapat dihapus karena masih memiliki data terkait (kelas, semester, dll).']]);
         }
 
         $result = $tahunAjaran->delete();
@@ -178,27 +186,115 @@ class AcademicYearService
 
     protected function validateYearFormat(string $nama): bool
     {
-        return preg_match('/^\d{4}\/\d{4}$/', $nama);
+        if (!preg_match('/^(\d{4})\/(\d{4})$/', $nama, $matches)) {
+            return false;
+        }
+
+        return ((int) $matches[2]) === ((int) $matches[1] + 1);
     }
 
-    protected function autoCreateSemesters(TahunAjaran $tahunAjaran): void
+    protected function normalizeAcademicYearData(array $data): array
     {
-        $tahunAjaran->semesters()->create([
-            'nama' => 'Semester Ganjil',
-            'status' => 'draft',
-            'order' => 1,
-        ]);
+        if (!isset($data['nama']) || !$this->validateYearFormat((string) $data['nama'])) {
+            return $data;
+        }
 
-        $tahunAjaran->semesters()->create([
-            'nama' => 'Semester Genap',
-            'status' => 'draft',
-            'order' => 2,
-        ]);
+        [$startYear, $endYear] = $this->extractAcademicYearBounds((string) $data['nama']);
+
+        $data['tanggal_mulai'] = Carbon::create($startYear, 7, 1)->toDateString();
+        $data['tanggal_selesai'] = Carbon::create($endYear, 6, 30)->toDateString();
+
+        unset($data['auto_create_semesters']);
+
+        return $data;
+    }
+
+    public function applyAutomaticSemesterPeriod(array $data, ?Semester $semester = null): array
+    {
+        $tahunAjaranId = $data['tahun_ajaran_id'] ?? $semester?->tahun_ajaran_id;
+        $tahunAjaran = $tahunAjaranId ? $this->model->newQuery()->find($tahunAjaranId) : null;
+
+        if (!$tahunAjaran || !$this->validateYearFormat($tahunAjaran->nama)) {
+            return $data;
+        }
+
+        [$startYear, $endYear] = $this->extractAcademicYearBounds($tahunAjaran->nama);
+        $isGenap = $this->isGenapSemester((string) ($data['nama'] ?? $semester?->nama ?? ''), isset($data['order']) ? (int) $data['order'] : $semester?->order);
+
+        if ($isGenap) {
+            $data['tanggal_mulai'] = Carbon::create($endYear, 1, 1)->toDateString();
+            $data['tanggal_selesai'] = Carbon::create($endYear, 6, 30)->toDateString();
+            $data['order'] = $data['order'] ?? 2;
+
+            return $data;
+        }
+
+        $data['tanggal_mulai'] = Carbon::create($startYear, 7, 1)->toDateString();
+        $data['tanggal_selesai'] = Carbon::create($startYear, 12, 31)->toDateString();
+        $data['order'] = $data['order'] ?? 1;
+
+        return $data;
+    }
+
+    protected function syncAutomaticSemesters(TahunAjaran $tahunAjaran): void
+    {
+        if (!$this->validateYearFormat($tahunAjaran->nama)) {
+            return;
+        }
+
+        [$startYear, $endYear] = $this->extractAcademicYearBounds($tahunAjaran->nama);
+
+        $tahunAjaran->semesters()->updateOrCreate(
+            ['nama' => 'Semester Ganjil'],
+            [
+                'order' => 1,
+                'tanggal_mulai' => Carbon::create($startYear, 7, 1)->toDateString(),
+                'tanggal_selesai' => Carbon::create($startYear, 12, 31)->toDateString(),
+            ]
+        );
+
+        $tahunAjaran->semesters()->updateOrCreate(
+            ['nama' => 'Semester Genap'],
+            [
+                'order' => 2,
+                'tanggal_mulai' => Carbon::create($endYear, 1, 1)->toDateString(),
+                'tanggal_selesai' => Carbon::create($endYear, 6, 30)->toDateString(),
+            ]
+        );
+    }
+
+    protected function extractAcademicYearBounds(string $nama): array
+    {
+        preg_match('/^(\d{4})\/(\d{4})$/', $nama, $matches);
+
+        return [(int) $matches[1], (int) $matches[2]];
+    }
+
+    protected function isGenapSemester(string $nama, ?int $order = null): bool
+    {
+        $normalizedName = Str::lower($nama);
+
+        return $order === 2 || Str::contains($normalizedName, ['genap', 'semester 2', 'semester ii', '2']);
+    }
+
+    protected function isNameUnique(string $nama, ?int $ignoreId = null): bool
+    {
+        $query = $this->model->newQuery()->where('nama', $nama);
+
+        if ($ignoreId) {
+            $query->where('id', '!=', $ignoreId);
+        }
+
+        return !$query->exists();
     }
 
     protected function clearCache(): void
     {
         Cache::forget('active_academic_year');
-        Cache::tags(['academic'])->flush();
+        Cache::forget('active_academic_semester');
+
+        if (Cache::getStore() instanceof TaggableStore) {
+            Cache::tags(['academic'])->flush();
+        }
     }
 }

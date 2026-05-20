@@ -10,10 +10,7 @@ use Modules\Academic\Http\Requests\PaketRequest;
 
 class PaketController extends Controller
 {
-    /**
-     * Display a listing of pakets
-     */
-    public function index(Request $request)
+    private function buildPageContext(Request $request): array
     {
         $filters = [
             'search' => $request->get('q'),
@@ -26,13 +23,19 @@ class PaketController extends Controller
                   ->orWhere('kode', 'like', '%' . $filters['search'] . '%');
         }
 
-        $pakets = $query->withCount('kelas')->paginate(15);
-
-        return view('academic::admin.pakets.index', [
+        return [
             'title' => 'Paket',
-            'pakets' => $pakets,
+            'pakets' => $query->withCount('kelas')->paginate(15),
             'filters' => $filters,
-        ]);
+        ];
+    }
+
+    /**
+     * Display a listing of pakets
+     */
+    public function index(Request $request)
+    {
+        return view('academic::admin.pakets.page', $this->buildPageContext($request));
     }
 
     /**
@@ -40,9 +43,10 @@ class PaketController extends Controller
      */
     public function create()
     {
-        return view('academic::admin.pakets.create', [
-            'title' => 'Buat Paket Baru',
-        ]);
+        return view('academic::admin.pakets.page', array_merge(
+            $this->buildPageContext(request()),
+            ['openModal' => 'create']
+        ));
     }
 
     /**
@@ -68,10 +72,10 @@ class PaketController extends Controller
     {
         $paket->load('kelas');
 
-        return view('academic::admin.pakets.show', [
-            'title' => 'Detail Paket',
-            'paket' => $paket,
-        ]);
+        return view('academic::admin.pakets.page', array_merge(
+            $this->buildPageContext(request()),
+            ['showPaket' => $paket]
+        ));
     }
 
     /**
@@ -79,10 +83,15 @@ class PaketController extends Controller
      */
     public function edit(Paket $paket)
     {
-        return view('academic::admin.pakets.edit', [
-            'title' => 'Edit Paket',
-            'paket' => $paket,
-        ]);
+        $paket->load('kelas');
+
+        return view('academic::admin.pakets.page', array_merge(
+            $this->buildPageContext(request()),
+            [
+                'openModal' => 'edit',
+                'selectedPaket' => $paket,
+            ]
+        ));
     }
 
     /**

@@ -29,8 +29,8 @@ class AcademicStructureService
                 'schedules' => Schema::hasTable('schedules') ? DB::table('schedules')->count() : 0,
             ],
             'packageDistribution' => DB::table('pakets')
-                ->leftJoin('kelas', 'pakets.id', '=', 'kelas.paket_id')
-                ->select('pakets.nama', DB::raw('COUNT(kelas.id) as classes_count'))
+                ->leftJoin('classrooms', 'pakets.id', '=', 'classrooms.paket_id')
+                ->select('pakets.nama', DB::raw('COUNT(classrooms.id) as classes_count'))
                 ->groupBy('pakets.id', 'pakets.nama')
                 ->orderBy('pakets.order')
                 ->get(),
@@ -45,12 +45,12 @@ class AcademicStructureService
                 : collect(),
             'todaySchedules' => Schema::hasTable('schedules')
                 ? DB::table('schedules')
-                    ->leftJoin('kelas', 'schedules.classroom_id', '=', 'kelas.id')
+                    ->leftJoin('classrooms', 'schedules.classroom_id', '=', 'classrooms.id')
                     ->leftJoin('subjects', 'schedules.subject_id', '=', 'subjects.id')
                     ->leftJoin('users', 'schedules.tutor_id', '=', 'users.id')
                     ->where('schedules.day_of_week', strtolower(now()->format('l')))
                     ->select([
-                        'kelas.nama as class_name',
+                        'classrooms.nama as class_name',
                         'subjects.name as subject_name',
                         'users.name as tutor_name',
                         'schedules.start_time',
@@ -72,20 +72,20 @@ class AcademicStructureService
                 ->get(),
             'assignedSubjects' => Schema::hasTable('classroom_subjects')
                 ? DB::table('classroom_subjects')
-                    ->leftJoin('kelas', 'classroom_subjects.classroom_id', '=', 'kelas.id')
+                    ->leftJoin('classrooms', 'classroom_subjects.classroom_id', '=', 'classrooms.id')
                     ->leftJoin('subjects', 'classroom_subjects.subject_id', '=', 'subjects.id')
                     ->where('classroom_subjects.tutor_id', $user->id)
-                    ->select('kelas.nama as class_name', 'subjects.name as subject_name', 'classroom_subjects.weekly_hours')
-                    ->orderBy('kelas.nama')
+                    ->select('classrooms.nama as class_name', 'subjects.name as subject_name', 'classroom_subjects.weekly_hours')
+                    ->orderBy('classrooms.nama')
                     ->get()
                 : collect(),
             'scheduleToday' => Schema::hasTable('schedules')
                 ? DB::table('schedules')
-                    ->leftJoin('kelas', 'schedules.classroom_id', '=', 'kelas.id')
+                    ->leftJoin('classrooms', 'schedules.classroom_id', '=', 'classrooms.id')
                     ->leftJoin('subjects', 'schedules.subject_id', '=', 'subjects.id')
                     ->where('schedules.tutor_id', $user->id)
                     ->where('schedules.day_of_week', strtolower(now()->format('l')))
-                    ->select('kelas.nama as class_name', 'subjects.name as subject_name', 'schedules.start_time', 'schedules.end_time', 'schedules.mode')
+                    ->select('classrooms.nama as class_name', 'subjects.name as subject_name', 'schedules.start_time', 'schedules.end_time', 'schedules.mode')
                     ->orderBy('schedules.start_time')
                     ->get()
                 : collect(),
@@ -95,19 +95,19 @@ class AcademicStructureService
     public function dashboardForStudent(User $user): array
     {
         $enrollment = DB::table('enrollments')
-            ->leftJoin('kelas', 'enrollments.kelas_id', '=', 'kelas.id')
-            ->leftJoin('pakets', 'kelas.paket_id', '=', 'pakets.id')
-            ->leftJoin('semesters', 'kelas.semester_id', '=', 'semesters.id')
+            ->leftJoin('classrooms', 'enrollments.classroom_id', '=', 'classrooms.id')
+            ->leftJoin('pakets', 'classrooms.paket_id', '=', 'pakets.id')
+            ->leftJoin('semesters', 'classrooms.semester_id', '=', 'semesters.id')
             ->where('enrollments.siswa_id', $user->id)
             ->whereIn('enrollments.status', ['active', 'enrolled'])
-            ->select('kelas.nama as class_name', 'pakets.nama as package_name', 'semesters.nama as semester_name', 'enrollments.kelas_id')
+            ->select('classrooms.nama as class_name', 'pakets.nama as package_name', 'semesters.nama as semester_name', 'enrollments.classroom_id')
             ->orderByDesc('enrollments.id')
             ->first();
 
         $subjects = $enrollment && Schema::hasTable('classroom_subjects')
             ? DB::table('classroom_subjects')
                 ->leftJoin('subjects', 'classroom_subjects.subject_id', '=', 'subjects.id')
-                ->where('classroom_subjects.classroom_id', $enrollment->kelas_id)
+                ->where('classroom_subjects.classroom_id', $enrollment->classroom_id)
                 ->where('classroom_subjects.status', 'active')
                 ->select('subjects.name', 'classroom_subjects.weekly_hours')
                 ->orderBy('subjects.name')
@@ -117,7 +117,7 @@ class AcademicStructureService
         $todaySchedule = $enrollment && Schema::hasTable('schedules')
             ? DB::table('schedules')
                 ->leftJoin('subjects', 'schedules.subject_id', '=', 'subjects.id')
-                ->where('schedules.classroom_id', $enrollment->kelas_id)
+                ->where('schedules.classroom_id', $enrollment->classroom_id)
                 ->where('schedules.day_of_week', strtolower(now()->format('l')))
                 ->select('subjects.name as subject_name', 'schedules.start_time', 'schedules.end_time', 'schedules.mode')
                 ->orderBy('schedules.start_time')
@@ -131,7 +131,7 @@ class AcademicStructureService
             'semesterProgress' => Schema::hasTable('learning_progress')
                 ? DB::table('learning_progress')
                     ->leftJoin('modules', 'learning_progress.module_id', '=', 'modules.id')
-                    ->leftJoin('kelas', 'modules.classroom_id', '=', 'kelas.id')
+                    ->leftJoin('classrooms', 'modules.classroom_id', '=', 'classrooms.id')
                     ->where('learning_progress.user_id', $user->id)
                     ->select(DB::raw('COUNT(learning_progress.id) as progress_count'))
                     ->first()

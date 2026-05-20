@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('title', $title ?? 'Dashboard Akademik')
 
@@ -49,7 +49,7 @@
                 <h2 class="text-lg font-semibold text-slate-900">Distribusi Paket</h2>
                 <div class="mt-4 space-y-3">
                     @forelse($overview['packageDistribution'] ?? [] as $row)
-                        <div class="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3">
+                        <div class="d-flex align-items-center justify-content-between rounded bg-light px-3 py-2">
                             <span class="font-medium text-slate-700">{{ $row->nama }}</span>
                             <span class="text-sm font-semibold text-slate-900">{{ $row->classes_count }} kelas</span>
                         </div>
@@ -63,7 +63,7 @@
                 <h2 class="text-lg font-semibold text-slate-900">Subject Coverage</h2>
                 <div class="mt-4 space-y-3">
                     @forelse($overview['subjectCoverage'] ?? [] as $row)
-                        <div class="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3">
+                        <div class="d-flex align-items-center justify-content-between rounded bg-light px-3 py-2">
                             <span class="font-medium text-slate-700">{{ $row->name }}</span>
                             <span class="text-sm font-semibold text-slate-900">{{ $row->usage_count }} relasi</span>
                         </div>
