@@ -4,9 +4,12 @@ namespace Modules\CBT\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class QuestionOption extends Model
 {
+    use SoftDeletes;
+    // TODO: QuestionOption is tied to question; ensure cascading soft-delete or archival strategy.
     protected $table = 'question_options';
 
     protected $fillable = [

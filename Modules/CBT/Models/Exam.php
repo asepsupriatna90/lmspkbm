@@ -2,26 +2,31 @@
 
 namespace Modules\CBT\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Exam extends Model
 {
+    use HasFactory, SoftDeletes;
+
     protected $table = 'exams';
 
     protected $fillable = [
+        'subject_id',
         'title',
-        'token',
-        'starts_at',
-        'ends_at',
         'duration_minutes',
-        'is_published',
+        'total_score',
+        'passing_score',
+        'shuffle_questions',
+        'show_result',
+        'status',
     ];
 
     protected $casts = [
-        'starts_at' => 'datetime',
-        'ends_at' => 'datetime',
-        'is_published' => 'boolean',
+        'shuffle_questions' => 'boolean',
+        'show_result' => 'boolean',
     ];
 
     public function sessions(): HasMany
@@ -32,6 +37,11 @@ class Exam extends Model
     public function questionBanks(): HasMany
     {
         return $this->hasMany(QuestionBank::class, 'exam_id');
+    }
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\ExamFactory::new();
     }
 }
 

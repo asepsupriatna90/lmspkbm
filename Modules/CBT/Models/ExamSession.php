@@ -2,27 +2,29 @@
 
 namespace Modules\CBT\Models;
 
-use App\User;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ExamSession extends Model
 {
+    use HasFactory, SoftDeletes;
+
     protected $table = 'exam_sessions';
 
     protected $fillable = [
         'exam_id',
-        'user_id',
-        'session_token',
-        'started_at',
-        'finished_at',
+        'classroom_id',
+        'start_time',
+        'end_time',
         'status',
     ];
 
     protected $casts = [
-        'started_at' => 'datetime',
-        'finished_at' => 'datetime',
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
     ];
 
     public function exam(): BelongsTo
@@ -30,14 +32,14 @@ class ExamSession extends Model
         return $this->belongsTo(Exam::class, 'exam_id');
     }
 
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'user_id');
-    }
-
     public function result(): HasOne
     {
         return $this->hasOne(ExamResult::class, 'exam_session_id');
+    }
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\ExamSessionFactory::new();
     }
 }
 

@@ -1,7 +1,7 @@
 {
     "name": "CBT",
     "alias": "cbt",
-    "description": "CBT module for PKBM LMS + CBT",
+    "description": "CBT module for PKBM Smart Learning Platform",
     "priority": 0,
     "providers": [
         "Modules\\CBT\\Providers\\CBTServiceProvider"
