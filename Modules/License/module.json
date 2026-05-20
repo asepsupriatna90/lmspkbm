@@ -1,0 +1,9 @@
+{
+    "name": "License",
+    "alias": "license",
+    "description": "PKBM SLP License System",
+    "priority": 0,
+    "providers": [
+        "Modules\\License\\Providers\\LicenseServiceProvider"
+    ]
+}

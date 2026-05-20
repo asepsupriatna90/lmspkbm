@@ -1,0 +1,9 @@
+{
+    "name": "Installation",
+    "alias": "installation",
+    "description": "PKBM SLP Installation and first-run setup",
+    "priority": 0,
+    "providers": [
+        "Modules\\Installation\\Providers\\InstallationServiceProvider"
+    ]
+}

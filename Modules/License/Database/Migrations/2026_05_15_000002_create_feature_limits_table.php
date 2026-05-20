@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up()
+    {
+        Schema::create('feature_limits', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('plan_id')->constrained('plans')->cascadeOnDelete();
+            $table->string('feature_key');
+            $table->boolean('is_enabled')->default(true);
+            $table->integer('limit_value')->nullable();
+            $table->timestamps();
+
+            $table->unique(['plan_id', 'feature_key']);
+        });
+    }
+
+    public function down()
+    {
+        Schema::dropIfExists('feature_limits');
+    }
+};

@@ -10,7 +10,7 @@ class SettingsSeeder extends Seeder
     public function run()
     {
         // Profile
-        Setting::setSetting('school_name', 'PKBM Tanwirul Hayat Insani', 'profile');
+        Setting::setSetting('school_name', 'PKBM Smart Learning Platform', 'profile');
         Setting::setSetting('school_npsn', null, 'profile');
         Setting::setSetting('school_address', '', 'profile');
         Setting::setSetting('school_city', '', 'profile');
@@ -19,11 +19,11 @@ class SettingsSeeder extends Seeder
         Setting::setSetting('school_email', 'info@example.com', 'profile');
 
         // Website
-        Setting::setSetting('site_name', 'PKBM THI', 'website');
-        Setting::setSetting('site_description', 'Sistem Informasi PKBM', 'website');
+        Setting::setSetting('site_name', 'PKBM Smart Learning Platform', 'website');
+        Setting::setSetting('site_description', 'Integrated Website + LMS + CBT Platform', 'website');
         Setting::setSetting('site_url', config('app.url'), 'website');
-        Setting::setSetting('seo_title', 'PKBM THI', 'website');
-        Setting::setSetting('seo_description', 'Sistem LMS dan CBT untuk PKBM', 'website');
+        Setting::setSetting('seo_title', 'PKBM Smart Learning Platform', 'website');
+        Setting::setSetting('seo_description', 'Platform Pembelajaran dan Ujian Online Terintegrasi untuk PKBM', 'website');
         Setting::setSetting('seo_keywords', 'PKBM,LMS,CBT', 'website');
 
         // Learning
@@ -45,7 +45,7 @@ class SettingsSeeder extends Seeder
         Setting::setSetting('smtp_username', env('MAIL_USERNAME', ''), 'integration');
         Setting::setSetting('smtp_password', env('MAIL_PASSWORD', ''), 'integration');
         Setting::setSetting('smtp_from_address', env('MAIL_FROM_ADDRESS', 'noreply@example.com'), 'integration');
-        Setting::setSetting('smtp_from_name', env('MAIL_FROM_NAME', 'PKBM THI'), 'integration');
+        Setting::setSetting('smtp_from_name', env('MAIL_FROM_NAME', 'PKBM Smart Learning Platform'), 'integration');
 
         // System
         Setting::setSetting('app_debug', config('app.debug'), 'system');

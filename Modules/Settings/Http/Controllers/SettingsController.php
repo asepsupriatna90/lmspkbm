@@ -22,7 +22,8 @@ class SettingsController extends Controller
     {
         return view('settings::admin.index', [
             'title' => 'Pengaturan Sistem',
-            'description' => 'Kelola semua konfigurasi sistem PKBM THI Insani',
+            'description' => 'Kelola semua konfigurasi sistem PKBM Smart Learning Platform Insani',
         ]);
     }
 }
+

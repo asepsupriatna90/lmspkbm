@@ -10,6 +10,7 @@ use Modules\Settings\Http\Controllers\ExamSettingsController;
 use Modules\Settings\Http\Controllers\IntegrationController;
 use Modules\Settings\Http\Controllers\BackupController;
 use Modules\Settings\Http\Controllers\SystemController;
+use Modules\Settings\Http\Controllers\LicenseController;
 
 Route::group([
     'prefix' => 'admin/settings',
@@ -57,4 +58,9 @@ Route::group([
     Route::post('system', [SystemController::class, 'update'])->name('system.update');
     Route::post('system/cache/clear', [SystemController::class, 'clearCache'])->name('system.clearCache');
     Route::post('system/logs/clear', [SystemController::class, 'clearLogs'])->name('system.clearLogs');
+
+    // License management
+    Route::get('license', [LicenseController::class, 'index'])->name('license.index');
+    Route::post('license/upload', [LicenseController::class, 'upload'])->name('license.upload');
+    Route::post('license/deactivate', [LicenseController::class, 'deactivate'])->name('license.deactivate');
 });

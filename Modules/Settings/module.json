@@ -1,7 +1,7 @@
 {
     "name": "Settings",
     "alias": "settings",
-    "description": "System settings module for PKBM LMS.",
+    "description": "System settings module for PKBM Smart Learning Platform.",
     "priority": 0,
     "providers": [
         "Modules\\Settings\\Providers\\SettingsServiceProvider"

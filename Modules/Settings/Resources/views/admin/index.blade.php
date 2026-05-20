@@ -117,6 +117,19 @@
             </div>
             <p class="text-sm text-slate-600">Log, cache, dan kesehatan sistem</p>
         </a>
+
+        <!-- License Management Card -->
+        <a href="{{ route('settings.license.index') }}" class="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition border border-slate-100 hover:border-blue-300">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 .97-.19 1.9-.53 2.75a6 6 0 11-4.22-4.22A6.01 6.01 0 0112 11zm0 0l4.24-4.24M15 8h6v6" />
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-slate-900">License</h3>
+            </div>
+            <p class="text-sm text-slate-600">Upload, validasi domain, dan status license aktif</p>
+        </a>
     </div>
 </div>
 @endsection

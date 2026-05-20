@@ -23,7 +23,7 @@ class WebsiteSettingsController extends Controller
     {
         $settings = $this->settingService->getGroupedSettings('website');
 
-        return view('settings::admin.website.index', [
+        return view('settings::admin.cms.index', [
             'title' => 'Pengaturan Website',
             'settings' => $settings,
         ]);
